@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kettle Lane Bikes</title>
+    <!-- One layout of many: a board with a well for each step, right on the desk and without a panel. The repairs of a bike shop, as the paper tags that hang on the handlebars. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="../hifi.css" />
+    <style>
+      :root {
+        --hf-tint: oklch(0.84 0.17 125);
+        --hf-amount: 2%;
+      }
+
+      body {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 20px;
+        height: 100vh;
+        min-height: 640px;
+        padding: 20px 24px 24px;
+      }
+
+      header {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      header h1 {
+        margin-right: 14px;
+        font-size: 21px;
+      }
+
+      header .hf-main {
+        margin-left: auto;
+      }
+
+      .board {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        min-height: 0;
+      }
+
+      .step {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+      }
+
+      .step h2 {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding-left: 4px;
+        font-size: 15px;
+      }
+
+      .step ul {
+        position: relative;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 12px;
+        margin: 0;
+        padding: 14px 14px 30px;
+        border-radius: 18px;
+        list-style: none;
+      }
+
+      /* The object: a tag of stiff paper. The end with the hole has the color of who does the work. */
+      .tag {
+        --lean: 0deg;
+        position: relative;
+        flex-shrink: 0;
+        border-radius: 12px 12px 8px 8px;
+        background: var(--hf-tile) var(--hf-sheen);
+        box-shadow: var(--hf-key);
+        rotate: var(--lean);
+        cursor: grab;
+        transition: opacity 200ms ease;
+      }
+
+      .tag:nth-child(3n + 1) {
+        --lean: -0.7deg;
+      }
+
+      .tag:nth-child(3n) {
+        --lean: 0.6deg;
+      }
+
+      .tag .end {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 26px;
+        padding: 0 12px;
+        border-radius: inherit;
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+        background: linear-gradient(150deg, color-mix(in oklab, var(--hf-color) 86%, #000), color-mix(in oklab, var(--hf-color) 64%, #000));
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32);
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      /* The hole, with a ring pressed around it. You see the well through it. */
+      .tag .end::after {
+        content: '';
+        position: absolute;
+        top: 7px;
+        left: calc(50% - 6px);
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--hf-well);
+        box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.55), 0 0 0 2.5px rgb(255 255 255 / 0.3);
+      }
+
+      .tag .words {
+        display: grid;
+        gap: 2px;
+        padding: 10px 12px 11px;
+      }
+
+      .tag strong {
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      .tag p {
+        margin: 0;
+        color: var(--hf-quiet);
+        font-size: 13px;
+      }
+
+      .tag .late {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        margin-top: 5px;
+        color: var(--hf-alert-text);
+        font-weight: 500;
+      }
+
+      .tag .next {
+        position: absolute;
+        right: 7px;
+        bottom: 7px;
+        min-width: 32px;
+        height: 32px;
+        border-radius: 9px;
+      }
+
+      /* Where it will lie. */
+      .tag.hollow {
+        background: none;
+        box-shadow: inset 0 0 0 1.5px var(--hf-ring);
+        opacity: 0.6;
+      }
+
+      .tag.hollow > * {
+        visibility: hidden;
+      }
+
+      .tag.held {
+        position: fixed;
+        z-index: 9;
+        margin: 0;
+        box-shadow: var(--hf-float);
+        cursor: grabbing;
+        list-style: none;
+        pointer-events: none;
+        rotate: 0deg;
+      }
+
+      @media (max-width: 860px) {
+        body {
+          height: auto;
+          padding: 14px;
+        }
+
+        header {
+          flex-wrap: wrap;
+        }
+
+        header h1 {
+          width: 100%;
+        }
+
+        .board {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .step ul {
+          min-height: 72px;
+          padding-bottom: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body class="hf">
+    <header>
+      <h1>Kettle Lane Bikes</h1>
+      <div id="people" role="group" aria-label="Show only the work of" style="display: flex; gap: 10px"></div>
+      <button class="hf-button hf-main" id="add"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>New repair</button>
+    </header>
+    <main class="board" id="board"></main>
+
+    <script type="module">
+      import { dots, flip, toast } from '../hifi.js'
+
+      const $ = (id) => document.getElementById(id)
+      const people = { Mai: 'oklch(0.62 0.17 255)', Jo: 'oklch(0.62 0.17 350)', Sam: 'oklch(0.62 0.13 180)' }
+      const steps = ['Waiting', 'On the stand', 'Needs a part', 'Ready']
+      const repairs = [
+        { bike: 'Blue Peugeot', work: 'Rear wheel is out of true', who: 'Mai', whose: 'Nina, Friday', step: 0 },
+        { bike: 'Cargo bike', work: 'Brakes squeal, both sides', who: 'Sam', whose: 'Bakery on the corner, Friday', step: 0 },
+        { bike: 'Kids’ mountain bike', work: 'Flat tire and a new bell', who: 'Jo', whose: 'Theo, Saturday', step: 0 },
+        { bike: 'Black Gazelle', work: 'New chain and sprockets', who: 'Jo', whose: 'Mr. Okafor, today', step: 1 },
+        { bike: 'Steel racer', work: 'Full service', who: 'Mai', whose: 'Lena, today', step: 1 },
+        { bike: 'Folding bike', work: 'Hinge bolt', who: 'Sam', whose: 'Ravi, Tuesday', step: 2, late: 'The bolt is 4 days late' },
+        { bike: 'White road bike', work: 'Gears jump on the hill', who: 'Sam', whose: 'Aya, today', step: 1 },
+        { bike: 'Red e-bike', work: 'Battery holds no charge', who: 'Mai', whose: 'Ines, next week', step: 2 },
+        { bike: 'Green tourer', work: 'New tires', who: 'Jo', whose: 'Emil, 85 €', step: 3 },
+        { bike: 'Old tandem', work: 'Headset and grease', who: 'Sam', whose: 'The Hansens, 120 €', step: 3 },
+      ]
+
+      const wells = steps.map((name, i) => {
+        const step = document.createElement('section')
+        step.className = 'step'
+        step.innerHTML = `<h2><span class="hf-screen" style="padding: 5px 7px; border-radius: 8px"></span>${name}</h2><ul class="hf-well hf-scroll" aria-label="${name}"></ul>`
+        $('board').append(step)
+        const well = step.querySelector('ul')
+        well.step = i
+        return well
+      })
+      const cards = () => wells.flatMap((well) => [...well.children])
+      function count() {
+        for (const well of wells) {
+          const number = String(well.childElementCount)
+          well.parentElement.querySelector('.hf-screen').replaceChildren(dots(number.padStart(2, '0'), { size: 14, unlit: true, label: number }))
+          for (const card of well.children) {
+            const [next, icon] = well.step < 3 ? [`Move to ${steps[well.step + 1]}`, 'M3.500 8h9M9 4.500L12.500 8 9 11.500'] : ['Picked up', 'M3.500 8.500l3 3 6-7']
+            const key = card.querySelector('.next')
+            key.title = next
+            key.ariaLabel = `${card.querySelector('strong').textContent}: ${next}`
+            key.querySelector('path').setAttribute('d', icon)
+          }
+        }
+      }
+
+      function make(repair) {
+        const card = document.createElement('li')
+        card.className = 'tag'
+        card.dataset.who = repair.who
+        card.style.setProperty('--hf-color', people[repair.who])
+        card.innerHTML = `<div class="end">${repair.who}</div><div class="words"><strong>${repair.bike}</strong><p>${repair.work}</p><p>${repair.whose}</p>${repair.late ? `<p class="late"><i class="hf-lamp" style="--hf-color: var(--hf-alert)"></i>${repair.late}</p>` : ''}</div>
+          <button class="hf-key hf-plain next"><svg viewBox="0 0 16 16" width="16" height="16"><path /></svg></button>`
+        card.querySelector('.next').onclick = () => {
+          const from = card.parentElement
+          const before = card.nextSibling
+          flip(wells, () => (from.step < 3 ? wells[from.step + 1].prepend(card) : card.remove()))
+          count()
+          if (!card.isConnected) toast(`${repair.bike} is picked up`, { act: { label: 'Undo', run: () => (flip(wells, () => from.insertBefore(card, before)), count()) } })
+          else card.querySelector('.next').focus({ preventScroll: true })
+        }
+        card.onpointerdown = (e) => lift(e, card)
+        return card
+      }
+
+      /** A tag in your hand. The others make room where it would lie, and it lands there. Escape puts it back. */
+      function lift(down, card) {
+        if (down.button || down.pointerType === 'touch' || down.target.closest('button')) return
+        const [from, before, box] = [card.parentElement, card.nextSibling, card.getBoundingClientRect()]
+        let held
+        let lean = 0
+        let last = down.clientX
+        const move = (e) => {
+          const [x, y] = [e.clientX - down.clientX, e.clientY - down.clientY]
+          if (!held) {
+            if (Math.hypot(x, y) < 5) return // still a press
+            held = card.cloneNode(true)
+            held.classList.add('held')
+            Object.assign(held.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px` })
+            document.body.append(held)
+            card.classList.add('hollow')
+          }
+          lean += (Math.max(-9, Math.min(9, (e.clientX - last) * 1.2)) - lean) * 0.25
+          last = e.clientX
+          held.style.transform = `translate(${x}px, ${y}px) rotate(${lean}deg)`
+          const well = wells.find((it) => ((r) => e.clientX > r.left && e.clientX < r.right && e.clientY > r.top - 40 && e.clientY < r.bottom)(it.getBoundingClientRect()))
+          if (!well) return
+          // By where they lie, not by where they are on their way there.
+          const at = e.clientY - well.getBoundingClientRect().top + well.scrollTop
+          const next = [...well.children].filter((it) => it !== card).find((it) => at < it.offsetTop + it.offsetHeight / 2) ?? null
+          if (card.parentElement !== well || (next !== card.nextElementSibling)) flip(wells, () => well.insertBefore(card, next)), count()
+        }
+        const end = async (e) => {
+          for (const [name, run] of Object.entries({ pointermove: move, pointerup: end, pointercancel: end, keydown: quit })) window.removeEventListener(name, run)
+          if (!held) return
+          if (e.type !== 'pointerup') flip(wells, () => from.insertBefore(card, before)), count()
+          const [x, y] = [card.offsetParent.getBoundingClientRect().left + card.offsetLeft - box.left, card.offsetParent.getBoundingClientRect().top + card.offsetTop - card.offsetParent.scrollTop - box.top]
+          const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+          await held.animate({ transform: `translate(${x}px, ${y}px) rotate(${getComputedStyle(card).getPropertyValue('--lean')})` }, { duration: still ? 0 : 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' }).finished
+          card.style.transition = 'none' // the real one is there in the frame in which the copy goes
+          card.classList.remove('hollow')
+          held.remove()
+          requestAnimationFrame(() => (card.style.transition = ''))
+        }
+        const quit = (e) => e.key === 'Escape' && end(e)
+        for (const [name, run] of Object.entries({ pointermove: move, pointerup: end, pointercancel: end, keydown: quit })) window.addEventListener(name, run)
+        down.preventDefault()
+      }
+
+      for (const repair of repairs) wells[repair.step].append(make(repair))
+      count()
+
+      const only = new Set()
+      for (const [name, color] of Object.entries(people)) {
+        const lamp = document.createElement('button')
+        lamp.className = 'hf-tag'
+        lamp.ariaPressed = 'false'
+        lamp.style.setProperty('--hf-color', color)
+        lamp.innerHTML = `<span>${name}</span>`
+        lamp.onclick = () => {
+          lamp.ariaPressed = String(!only.delete(name) && !!only.add(name))
+          // The tags of the others stay where they hang, and step back.
+          for (const card of cards()) card.style.opacity = !only.size || only.has(card.dataset.who) ? '' : '0.28'
+        }
+        $('people').append(lamp)
+      }
+
+      let more = 0
+      $('add').onclick = () => {
+        const card = make({ bike: `Walk-in ${++more}`, work: 'Have a look first', who: Object.keys(people)[more % 3], whose: 'Came in just now' })
+        flip(wells, () => wells[0].prepend(card))
+        count()
+      }
+    </script>
+  </body>
+</html>

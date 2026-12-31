@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Drip</title>
-    <!-- An example of the style: a small app that waters a garden. Open it through a local server, as it loads a module. -->
+    <!-- One layout of many: a list, one chosen thing beside it, and how it went below. A small app that waters a garden. Open it through a local server, as it loads a module. -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" />
-    <link rel="stylesheet" href="hifi.css" />
+    <link rel="stylesheet" href="../hifi.css" />
     <style>
       /* Only where things go. What they look like is in hifi.css. */
       body {
@@ -332,7 +332,7 @@
     </dialog>
 
     <script type="module">
-      import { dots, flip, knob, leave, show, theme, toast } from './hifi.js'
+      import { dots, flip, knob, leave, show, theme, toast } from '../hifi.js'
 
       const $ = (id) => document.getElementById(id)
       // Hue and tone in OKLCH, so all groups are equally bright.

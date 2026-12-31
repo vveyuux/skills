@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Marrow Island Ferry</title>
+    <!-- One layout of many: a website that people read and scroll. Large words on the desk, plain links, and only two things that are made: the board with the boats and the ticket. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="../hifi.css" />
+    <style>
+      :root {
+        --hf-tint: oklch(0.8 0.12 200);
+        --hf-amount: 5%;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-size: 16px;
+        line-height: 1.55;
+      }
+
+      body > * {
+        max-width: 1060px;
+        margin-inline: auto;
+        padding-inline: 28px;
+      }
+
+      header {
+        display: flex;
+        gap: 28px;
+        align-items: center;
+        padding-block: 20px;
+      }
+
+      header strong {
+        margin-right: auto;
+        font-weight: 600;
+      }
+
+      a {
+        color: inherit;
+        text-decoration-color: var(--hf-line);
+        text-underline-offset: 4px;
+      }
+
+      header a {
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+        text-decoration-color: currentColor;
+      }
+
+      .hero {
+        display: grid;
+        gap: 10px 40px;
+        padding-block: 52px 0;
+      }
+
+      h1 {
+        max-width: 13em;
+        font-size: clamp(36px, 6vw, 60px);
+        line-height: 1.06;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+      }
+
+      h2 {
+        font-size: 28px;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+
+      .lead {
+        max-width: 34em;
+        margin: 8px 0 0;
+        color: var(--hf-quiet);
+        font-size: 18px;
+      }
+
+      /* The board: glass from side to side, as it hangs over the pier. */
+      .boats {
+        display: block;
+        margin-top: 34px;
+        padding: 10px 26px 14px;
+        border-radius: 20px;
+      }
+
+      .boats .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 64px;
+        font-weight: 500;
+        color-scheme: dark;
+      }
+
+      .boats ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .boats li {
+        display: grid;
+        grid-template-columns: 150px 1fr 1fr 130px;
+        gap: 16px;
+        align-items: center;
+        height: 62px;
+        font-size: 18px;
+      }
+
+      .boats li + li {
+        box-shadow: 0 -1px 0 rgb(255 255 255 / 0.07);
+      }
+
+      .boats .state {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-size: 15px;
+      }
+
+      .boats .quiet {
+        color: var(--hf-quiet);
+        font-size: 15px;
+      }
+
+      .boats li:not(:first-child) .hf-dots {
+        color: color-mix(in oklab, var(--hf-lamp) 62%, var(--hf-screen));
+      }
+
+      .boats li.no .hf-dots:not(#_) {
+        color: var(--hf-quiet);
+      }
+
+      .boats .no .state {
+        color: #ffae85;
+      }
+
+      .buy {
+        display: grid;
+        grid-template-columns: 1fr 460px;
+        gap: 40px 64px;
+        align-items: center;
+        padding-block: 88px;
+      }
+
+      .many {
+        display: grid;
+        gap: 14px;
+        max-width: 330px;
+        margin-top: 26px;
+      }
+
+      .many > div {
+        display: grid;
+        grid-template-columns: 1fr 36px 34px 36px;
+        align-items: center;
+        text-align: center;
+      }
+
+      .many span {
+        text-align: left;
+      }
+
+      .many small {
+        display: block;
+        color: var(--hf-quiet);
+        font-size: 14px;
+      }
+
+      .many output {
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* The object: the ticket you are about to buy. The stub has the price, and every person on it gets a hole when they board. */
+      .ticket {
+        filter: drop-shadow(0 2px 2px var(--hf-rim)) drop-shadow(0 22px 24px var(--hf-dusk));
+        rotate: 1.4deg;
+      }
+
+      .paper {
+        display: grid;
+        grid-template-columns: 1fr 134px;
+        min-height: 226px;
+        border-radius: 14px;
+        background: linear-gradient(rgb(255 255 255 / 0.28), transparent 2px), linear-gradient(150deg, oklch(0.56 0.105 215), oklch(0.43 0.09 225));
+        color: #fff;
+        /* The two bites where it tears. */
+        mask: radial-gradient(circle 11px at calc(100% - 134px) 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 11px at calc(100% - 134px) 100%, transparent 98%, #000) bottom / 100% 50% no-repeat;
+      }
+
+      .paper > div {
+        display: flex;
+        flex-direction: column;
+        padding: 22px 24px;
+      }
+
+      .paper .hf-dots {
+        color: #fff;
+      }
+
+      .paper p {
+        margin: 0;
+        font-size: 14px;
+      }
+
+      .paper .way {
+        font-size: 22px;
+        font-weight: 500;
+        line-height: 1.25;
+      }
+
+      .holes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        min-height: 16px;
+        margin-top: auto;
+      }
+
+      .holes i {
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgb(255 255 255 / 0.75);
+        border-radius: 50%;
+      }
+
+      .holes .child {
+        width: 12px;
+        height: 12px;
+        margin: 2px;
+      }
+
+      .holes .bike {
+        width: 34px;
+        border-radius: 99px;
+      }
+
+      .stub {
+        justify-content: space-between;
+        align-items: center;
+        border-left: 2px dashed rgb(255 255 255 / 0.5);
+        text-align: center;
+      }
+
+      .know {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 40px;
+        padding-block: 0 80px;
+      }
+
+      .know h2 {
+        grid-column: 1 / -1;
+      }
+
+      .know h3 {
+        margin-bottom: 6px;
+        font-size: 17px;
+      }
+
+      .know p {
+        margin: 0;
+        color: var(--hf-quiet);
+      }
+
+      footer {
+        padding-block: 24px 36px;
+        color: var(--hf-quiet);
+        font-size: 14px;
+      }
+
+      @media (max-width: 860px) {
+        body > * {
+          padding-inline: 18px;
+        }
+
+        header {
+          gap: 16px;
+        }
+
+        header a:not(.hf-button) {
+          display: none;
+        }
+
+        .hero {
+          padding-top: 24px;
+        }
+
+        .boats {
+          margin-inline: -8px;
+          padding-inline: 16px;
+        }
+
+        .boats .top {
+          flex-wrap: wrap;
+          gap: 10px;
+          padding: 10px 0;
+        }
+
+        .boats li {
+          grid-template-columns: 92px 1fr auto;
+          gap: 10px;
+          font-size: 16px;
+        }
+
+        .boats .hf-dots {
+          width: 88px;
+          height: auto;
+        }
+
+        .boats li > .quiet {
+          display: none;
+        }
+
+        .buy,
+        .know {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 28px;
+          padding-block: 56px;
+        }
+
+        .know {
+          padding-top: 0;
+        }
+
+        .paper {
+          grid-template-columns: 1fr 116px;
+          mask: radial-gradient(circle 11px at calc(100% - 116px) 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 11px at calc(100% - 116px) 100%, transparent 98%, #000) bottom / 100% 50% no-repeat;
+        }
+
+        .paper > div {
+          padding: 20px 16px;
+        }
+      }
+    </style>
+  </head>
+  <body class="hf">
+    <header>
+      <strong>Marrow Island Ferry</strong>
+      <a href="#boats">Boats</a>
+      <a href="#know">Good to know</a>
+      <a class="hf-button" href="#buy">Tickets</a>
+    </header>
+
+    <section class="hero" id="boats">
+      <h1>Twelve minutes, and you are on the island</h1>
+      <p class="lead">A small boat goes back and forth all day, from the fish market to the old lighthouse. You can just turn up.</p>
+      <div class="hf-screen boats">
+        <div class="top">
+          <span>Next boats</span>
+          <div class="hf-segments" role="radiogroup" aria-label="From">
+            <label><input type="radio" name="from" value="town" checked /><span>From town</span></label>
+            <label><input type="radio" name="from" value="island" /><span>From the island</span></label>
+          </div>
+        </div>
+        <ul id="list"></ul>
+      </div>
+    </section>
+
+    <section class="buy" id="buy">
+      <div>
+        <h2>Who is coming?</h2>
+        <div class="many" id="many"></div>
+      </div>
+      <div>
+        <div class="ticket">
+          <div class="paper">
+            <div>
+              <p>Any boat, there and back</p>
+              <p class="way">Fish market<br />to the lighthouse</p>
+              <div class="holes" id="holes" role="img"></div>
+            </div>
+            <div class="stub"><p>Together</p><span id="price"></span><p>Good for<br />one day</p></div>
+          </div>
+        </div>
+        <button class="hf-button hf-main" id="pay" style="width: 100%; height: 48px; margin-top: 34px"></button>
+      </div>
+    </section>
+
+    <section class="know" id="know">
+      <h2>Good to know</h2>
+      <div><h3>When it is windy</h3><p>Above 7 on the wind scale we stay in the harbor. The board says so an hour before, and your ticket is good for another day.</p></div>
+      <div><h3>Dogs and bikes</h3><p>Dogs travel free and like to stand at the front. There is room for eight bikes, so come a little early in July.</p></div>
+      <div><h3>The last boat back</h3><p>It leaves the lighthouse at 21:40, and it waits for nobody. There is one inn on the island, with four rooms.</p></div>
+    </section>
+
+    <footer>Harbor office at the fish market, open from 7:00 to 21:00. <a href="tel:+15550134">555 0134</a></footer>
+
+    <script type="module">
+      import { dots, toast } from '../hifi.js'
+
+      const $ = (id) => document.getElementById(id)
+      const boats = {
+        town: [['14:20', 'Lighthouse', 'Tern', 'Boarding'], ['14:50', 'Lighthouse', 'Old Mary', 'On time'], ['15:20', 'North beach', 'Tern', 'Too windy'], ['15:50', 'Lighthouse', 'Old Mary', 'On time']],
+        island: [['14:35', 'Fish market', 'Old Mary', 'On time'], ['15:05', 'Fish market', 'Tern', 'On time'], ['15:35', 'Fish market', 'Old Mary', 'On time'], ['16:05', 'Fish market', 'Tern', 'On time']],
+      }
+      function list(from) {
+        $('list').replaceChildren(
+          ...boats[from].map(([time, to, boat, state]) => {
+            const row = document.createElement('li')
+            row.classList.toggle('no', state === 'Too windy')
+            const lamp = { Boarding: '', 'Too windy': 'style="--hf-color: var(--hf-alert)"' }[state] ?? 'style="visibility: hidden"'
+            row.innerHTML = `<span>${to}</span><span class="quiet">${boat}</span><span class="state"><i class="hf-lamp" ${lamp}></i>${state}</span>`
+            row.prepend(dots(time, { size: 28, unlit: true }))
+            return row
+          }),
+        )
+      }
+      for (const it of document.getElementsByName('from')) it.onchange = () => list(it.value)
+      list('town')
+
+      const kinds = [
+        { name: 'Adults', cost: 9, note: '9 €', many: 2 },
+        { name: 'Children', cost: 4, note: '4 €, free under 4', many: 1, mark: 'child' },
+        { name: 'Bikes', cost: 3, note: '3 €', many: 1, mark: 'bike' },
+      ]
+      function sum() {
+        const price = kinds.reduce((all, { cost, many }) => all + cost * many, 0)
+        $('price').replaceChildren(dots(price, { size: 46, label: `${price} euros` }))
+        $('holes').innerHTML = kinds.map(({ mark = '', many }) => `<i class="${mark}"></i>`.repeat(many)).join('')
+        $('holes').ariaLabel = kinds.map(({ name, many }) => `${name}: ${many}`).join(', ')
+        $('pay').textContent = price ? `Buy it for ${price} €` : 'Nobody yet'
+        $('pay').disabled = !price
+      }
+      for (const kind of kinds) {
+        const row = document.createElement('div')
+        const step = (by, icon, word) => `<button class="hf-key" data-by="${by}" aria-label="${word}: ${kind.name}"><svg viewBox="0 0 16 16" width="16" height="16"><path d="${icon}" /></svg></button>`
+        row.innerHTML = `<span>${kind.name}<small>${kind.note}</small></span>${step(-1, 'M3.500 8h9', 'One less')}<output></output>${step(1, 'M8 3.500v9M3.500 8h9', 'One more')}`
+        const show = () => {
+          row.querySelector('output').textContent = kind.many
+          row.querySelector('[data-by="-1"]').disabled = !kind.many
+          row.querySelector('[data-by="1"]').disabled = kind.many === 9
+        }
+        for (const key of row.querySelectorAll('button')) key.onclick = () => ((kind.many += +key.dataset.by), show(), sum())
+        $('many').append(row)
+        show()
+      }
+      sum()
+      $('pay').onclick = () => toast('Your ticket is on its way to your inbox')
+    </script>
+  </body>
+</html>

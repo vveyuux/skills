@@ -1,22 +1,22 @@
 ---
 name: hi-fi-skeuomorphism
-description: 'Design and build interfaces that look and feel like a well-made piece of hi-fi gear: real keys that go in when pressed, glass lamp buttons, dot-matrix displays, knobs, wells and beads on a quiet gray body, with the calm motion of a modern app, in light and dark. Use it whenever someone wants a UI that is skeuomorphic, tactile, physical, satisfying to press, hardware-like, or inspired by audio gear, synths, Braun, Teenage Engineering or LED displays, and when an app looks flat or generic and should feel like a real object. Also use it to add screens or components to a product that already has this style, or to review one. For app UI on web and desktop in any stack (HTML/CSS, React, Vue, Svelte, Tailwind). Comes with CSS tokens, components, motion helpers and an example page.'
+description: 'Design and build interfaces that look and feel like a well-made piece of hi-fi gear: real keys that go in when pressed, glass lamp buttons, dot-matrix displays, knobs, wells and beads on a quiet gray body, with the calm motion of a modern app, in light and dark. It is a material and not a layout: it fits a phone screen, a website, a board, an editor or a dashboard. Use it whenever someone wants a UI that is skeuomorphic, tactile, physical, satisfying to press, hardware-like, or inspired by audio gear, synths, Braun, Teenage Engineering or LED displays, and when an app looks flat or generic and should feel like a real object. Also use it to add screens or components to a product that already has this style, or to review one. For apps and websites in any stack (HTML/CSS, React, Vue, Svelte, Tailwind). Comes with CSS tokens, components, motion helpers and five examples with different layouts.'
 metadata:
   author: vveyuux
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Hi-Fi Skeuomorphism
 
 Picture a good amplifier: a quiet gray body, a few keys that go in with a click, one heavy knob, small lamps that say what is on, a display made of dots. Now give it today's typography, spacing and motion. That is this style. People should want to press things, and know from across the room what is on.
 
-Look at the example before you design anything, as it shows more than words can: `assets/example-dark.webp` and `assets/example-light.webp`. It is a garden watering app. Take its materials and its restraint, not its layout: your product has its own.
+Look at `assets/examples.webp` before you design anything, as it shows more than words can. It has five products side by side: an app with a list, a phone, a board, a photo editor and a website. See how little their layouts have in common, and that you still know at once they are family. **That is what you make: another one of the family, with a layout that comes from your product.** What you take from them is the material, the light and the restraint.
 
 ## Five rules
 
 1. **Everything is a thing, and the thing explains what it does.** A key has an edge and goes in when you press it. A filter is a lamp button that burns while it is on. A level is a knob with a ring of lights. If you can't say what a control would be on a real device, you have not designed it yet.
 2. **Light is state.** Lit is on, chosen or active. Dark is off. Nothing glows for decoration, because one false light makes all the others meaningless. And a color alone is never the state: the lamp burns, the key stays down, the cap moves.
-3. **Dots are the signature.** Titles, counts, one big number, the first letter of an item and charts are made of dots, as on an LED display. Everything people read is in a normal, friendly sans.
+3. **Dots are the signature.** What a device would show on a display is made of dots: a time, a count, a short title, a level, a chart. One or two of these on a screen are enough to sign it. Everything people read is in a normal, friendly sans.
 4. **The body is quiet.** Surfaces are gray, almost all of the screen. Color belongs to the user's things (a project, a zone, a tag) and to lamps. This is what makes a small green light feel bright.
 5. **Things have weight.** They go in at once and settle softly. They glide to a new place, lean when carried, and stay where they land. Nothing blinks, jumps or pops out from nowhere.
 
@@ -48,7 +48,7 @@ Go through what the screen has to do, and pick for each what it would be on a de
 | do the next step | inked key `.hf-button.hf-main` | The strongest thing on the page. One in an area |
 | do something else | key `.hf-key`, pill `.hf-button` | Icon: square key. Word: pill |
 | do something in each row | flat key `.hf-plain` | Becomes a key when pointed at, so a list stays calm |
-| switch between views | keys in a dock, the current one stays down | Its icon is lit |
+| go to another place | keys, the current one stays down with a lit icon | In a bar on top, a rail at the side or a dock, whatever fits. On a website plain links |
 | choose one of 2 to 5 | segments `.hf-segments` | An inked mark in a well |
 | choose one of many | `.hf-choice`, or rows in a well | The chosen row comes out of the well |
 | turn on or off | toggle `.hf-toggle` | In rows `.small`, where only the lamp in the cap burns |
@@ -65,21 +65,27 @@ Go through what the screen has to do, and pick for each what it would be on a de
 
 **One object of your own.** A product in this style has one thing that people remember, taken from what the product is about. A tool for accounts has folders with papers in them. A podcast app may draw speech as a strip of dots that gets shorter the faster you play it, a budget has a row of glass jars, a tea timer a stand that lowers the bag into the cup. It has to do something real: open to show what is in it, move with the value, change with the state. Make it from the same materials as everything else, with `references/objects.md`. One in a view. If nothing fits, a good knob or a chart of beads is enough, and better than a decoration.
 
+## The layout is yours
+
+This skill has no layout for you, and that is on purpose. Begin with what people look at most and what they touch most, and draw that in gray boxes. Only then decide what is a panel, what is a well, and what needs no surface at all, which is most of it. Read `references/layouts.md` for how to find it, what each surface does in twelve kinds of screens, and how it goes from wide to narrow.
+
+The usual mistake is to copy the floor plan of an example: a panel with a list and a knob, beads and a big number below, a dock at the bottom. If yours looks like that and your product isn't a list of things with one value each, start the sketch again.
+
 ## Put it together
 
-**Depth.** From the back: desk → panel → well (deeper) or key (out) → what floats. Keys lie on a panel, in a well or in a dock. Put wells in panels, and rows in wells. Never a key on a key, a well in a well or a panel on a panel. Charts and the big number lie on the desk without a card around them, which gives the page air.
+**Depth.** From the back: desk → panel → well (deeper) or key (out) → what floats. Keys can lie on any of them, and a well can be right in the desk. Never a key on a key, a well in a well or a panel on a panel. What needs no surface gets none: a title, a chart, a big number or the text of a website lie on the desk without a card around them, which gives the page air.
 
 **Dose.** Count on every screen:
 
-- one inked key in an area, and one big number or knob in a view
+- one inked key in an area, and at most one thing that is really big in a view
 - one title in dots in an area, 9 signs at most. Longer names, sentences and other scripts are normal text
-- two or three displays, all small. They are dark in the light theme too, so each one is loud there
+- few displays: two or three small ones, or one that is large. They are dark in the light theme too, so each one is loud there
 - colors come from data. With no data to color, the screen is gray with one color of lamp
 - lights that are on: few. If a normal state makes ten things glow, pick the quieter part
 
-**Space.** 8px between keys, 10 between lamps, 20 inside a panel, 22 to 24 between blocks. Rows are 56 to 60px high with no lines between them. Radius: panel 22, well 14, key 11, small key 8, pills and round keys 999. A corner close inside another corner is smaller by the gap between them: 20 − 8 = 12.
+**Space.** 8px between keys, 10 between lamps, 20 inside a panel, 22 to 24 between the blocks of an app and 80 to 120 between those of a website. Rows in a well are 56 to 60px high with no lines between them. Radius: panel 22, well 14, key 11, small key 8, pills and round keys 999. A corner close inside another corner is smaller by the gap between them: 20 − 8 = 12.
 
-**Type.** A humanist sans at 14px: Anuphan (Latin and Thai) or IBM Plex Sans. Names 15px, secondary text 13px in `--hf-quiet`, window titles 19 to 24px. Weights 400, 500 and 600, with nothing bolder. Sentence case everywhere outside the dots. Numbers that change are `tabular-nums`.
+**Type.** A humanist sans at 14px: Anuphan (Latin and Thai) or IBM Plex Sans. Names 15px, secondary text 13px in `--hf-quiet`, window titles 19 to 24px, the title of a website 36 to 60px. Weights 400, 500 and 600, with nothing bolder. Sentence case everywhere outside the dots. Numbers that change are `tabular-nums`.
 
 **Words.** Short and plain, as a person would say it: "1 valve is stuck", "Water now", "Not connected yet". Say what is, then what to do. No jargon, no slogans, no "Oops!".
 
@@ -103,17 +109,18 @@ Read `references/motion.md` before you build lists that change, drag and drop, w
 
 ## How to work
 
-1. **Look first.** Open the two example pictures. In an existing project, look at its tokens, components and font, and keep its framework and conventions.
-2. **List what the screen does,** then name the thing for each, the one inked key, the tint, and your one object. Write this down in a few lines before any code. If the user's request leaves the content open, choose real content from their world, never lorem ipsum or invented metrics.
+1. **Look first.** Open `assets/examples.webp`. In an existing project, look at its tokens, components and font, and keep its framework and conventions.
+2. **List what the screen does,** then say what gets the most room and why, name the thing for each function, the one inked key, the tint, and your one object. Write this down in a few lines before any code. The code of the example that is nearest to your kind of screen is in `assets/examples/`, with the ways it solves drag and drop, upright faders or a large display. Read it for the parts, not for the plan. If the user's request leaves the content open, choose real content from their world, never lorem ipsum or invented metrics.
 3. **Bring the materials.** Copy `assets/hifi.css` into the project, and `assets/hifi.js` if you need dots, the knob, gliding rows, windows or messages. Copy them with a command, and don't retype them. `assets/sound.js` is optional. If the result has to be one file, build it with separate files and run `python3 scripts/one-file.py src/index.html index.html` at the end. The font comes from Google Fonts by a link, and `system-ui` steps in without a network. Only embed it when the user needs the page offline.
 4. **Build the layout with your own CSS, and the look with the tokens.** Need a part that isn't there? Mix it from the tokens: a surface, `--hf-sheen`, and one shadow (`--hf-key`, `--hf-pressed`, `--hf-well-shadow`, `--hf-plate`). New shadows by hand are how the light starts to come from two sides.
 5. **State goes in ARIA** (`aria-pressed`, `aria-checked`, `aria-current`, `aria-valuenow`), and the CSS reads it from there. Then the lamp and the screen reader can't disagree.
-6. **Look at it.** Take pictures in light and dark, wide and narrow, and compare them with the examples. Then go through the list below.
+6. **Look at it.** Take pictures in light and dark, wide and narrow, and compare them with the examples: the same material, another layout. Then go through the list below.
 
 **In your stack.** Tokens are plain CSS variables. Tailwind: `bg-(--hf-tile) shadow-(--hf-key)`, or map them in `@theme`. shadcn and others: keep their behavior and accessibility, and put these looks on top. React, Vue, Svelte: make components of the markup in `references/components.md`. `spell()` in `hifi.js` gives path strings that go right into JSX or a template. Native apps: the colors and shadows carry over as they are: an upper light line, a dark rim, a short shadow and a soft one.
 
 ## Before you are done
 
+- [ ] The layout would make sense without the style, and it isn't the one of an example
 - [ ] In light and in dark. One of the two always shows what the other hides
 - [ ] At 400px wide, nothing is cut off and nothing scrolls sideways
 - [ ] You can tell in a second what is on, what is chosen and what to press next

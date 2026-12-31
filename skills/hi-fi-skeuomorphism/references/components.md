@@ -41,7 +41,7 @@ The markup, the states and the usual mistakes for each part of `assets/hifi.css`
 </span>
 ```
 
-**Dock**, the places in an app, bottom center:
+**Dock**, a bar of keys that belong together. It can hold the places of an app at the bottom center, or tools beside the work. It is one way around of several, see `layouts.md`:
 
 ```html
 <nav class="hf-dock" aria-label="Views">
@@ -51,7 +51,7 @@ The markup, the states and the usual mistakes for each part of `assets/hifi.css`
 </nav>
 ```
 
-Three to seven keys. The current one stays down with a lit icon. What creates something has a word beside its icon.
+Upright: `style="flex-direction: column"`. Three to seven keys. The current one stays down with a lit icon. What creates something has a word beside its icon.
 
 ## Choosing
 
@@ -95,7 +95,7 @@ This is the strongest part of the style, so give it work that fits: things the u
 ```
 
 - 56 to 60px high, no lines between rows, no stripes. The columns do the work: the same thing is at the same x in every row.
-- The chosen row comes out of the well: `--hf-tile`, `--hf-sheen` and `--hf-key` on a `::before`, which fades in and grows from `scale(0.97)`. See `.row` in `assets/example.html`.
+- The chosen row comes out of the well: `--hf-tile`, `--hf-sheen` and `--hf-key` on a `::before`, which fades in and grows from `scale(0.97)`. See `.row` in `assets/examples/list.html`.
 - The well keeps its size when rows go. Let it fill its place (`flex: 1`) instead of fitting its content.
 - An empty well says what would be here and has the key that makes the first one.
 
@@ -122,6 +122,9 @@ const set = knob(document.getElementById('water'), show, { step: 1, says: (value
 - Dragging and the arrow keys work, and the wheel once the knob has the focus.
 
 **Fader**: `<input type="range" class="hf-fader" style="--hf-at: 40%" oninput="…">`. Keep `--hf-at` the same as its value.
+
+- With 0 in the middle, light only the part between 0 and the cap: `--hf-from` is the lower of the two ends and `--hf-at` the higher one.
+- `hf-fader tall` stands upright, as on a mixing desk: for a few levels that people compare. `--hf-size` is its height. Give it `aria-orientation="vertical"`.
 
 **Field**: `<input class="hf-field">`. The name is above it, not only a placeholder inside it. A search field in a header is a pill (`border-radius: 999px`). Something wrong is said in words below it in `--hf-alert-text`, and the field keeps its place.
 

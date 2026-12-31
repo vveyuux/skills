@@ -681,7 +681,10 @@
   transition: transform 110ms var(--hf-ease);
 }
 
-/* `<input type="range" class="hf-fader" style="--hf-at: 40%">`. Keep --hf-at the same as its value, for the lit part. */
+/*
+ * `<input type="range" class="hf-fader" style="--hf-at: 40%">`. Keep --hf-at the same as its value, for the lit part.
+ * With 0 in the middle the lit part begins there: `--hf-from` is the lower of the two ends, `--hf-at` the higher one.
+ */
 .hf-fader {
   appearance: none;
   width: 100%;
@@ -694,14 +697,14 @@
 .hf-fader::-webkit-slider-runnable-track {
   height: 10px;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--hf-tint) var(--hf-at, 50%), transparent 0) 0 0 / 100% 100%, var(--hf-well);
+  background: linear-gradient(90deg, transparent var(--hf-from, 0%), var(--hf-tint) 0 var(--hf-at, 50%), transparent 0), var(--hf-well);
   box-shadow: var(--hf-well-shadow);
 }
 
 .hf-fader::-moz-range-track {
   height: 10px;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--hf-tint) var(--hf-at, 50%), transparent 0), var(--hf-well);
+  background: linear-gradient(90deg, transparent var(--hf-from, 0%), var(--hf-tint) 0 var(--hf-at, 50%), transparent 0), var(--hf-well);
   box-shadow: var(--hf-well-shadow);
 }
 
@@ -712,7 +715,7 @@
   margin-top: -9px;
   border: 0;
   border-radius: 7px;
-  background: linear-gradient(90deg, transparent calc(50% - 1px), var(--hf-ring) 0 calc(50% + 1px), transparent 0) center / 100% 14px no-repeat, var(--hf-sheen), light-dark(#fcfcfe, #6a6a73);
+  background: linear-gradient(90deg, transparent calc(50% - 1px), light-dark(#8b8b95, #c9c9cf) 0 calc(50% + 1px), transparent 0) center / 100% 14px no-repeat, var(--hf-sheen), light-dark(#fcfcfe, #6a6a73);
   box-shadow: var(--hf-key);
 }
 
@@ -721,8 +724,42 @@
   height: 28px;
   border: 0;
   border-radius: 7px;
-  background: linear-gradient(90deg, transparent calc(50% - 1px), var(--hf-ring) 0 calc(50% + 1px), transparent 0) center / 100% 14px no-repeat, var(--hf-sheen), light-dark(#fcfcfe, #6a6a73);
+  background: linear-gradient(90deg, transparent calc(50% - 1px), light-dark(#8b8b95, #c9c9cf) 0 calc(50% + 1px), transparent 0) center / 100% 14px no-repeat, var(--hf-sheen), light-dark(#fcfcfe, #6a6a73);
   box-shadow: var(--hf-key);
+}
+
+/* Upright, as on a mixing desk. `--hf-size` is how tall it is. */
+.hf-fader.tall {
+  writing-mode: vertical-lr;
+  direction: rtl; /* so that up is more */
+  width: 36px;
+  height: var(--hf-size, 180px);
+}
+
+.hf-fader.tall::-webkit-slider-runnable-track {
+  width: 10px;
+  height: 100%;
+  margin: 0 13px;
+  background: linear-gradient(0deg, transparent var(--hf-from, 0%), var(--hf-tint) 0 var(--hf-at, 50%), transparent 0), var(--hf-well);
+}
+
+.hf-fader.tall::-moz-range-track {
+  width: 10px;
+  height: 100%;
+  background: linear-gradient(0deg, transparent var(--hf-from, 0%), var(--hf-tint) 0 var(--hf-at, 50%), transparent 0), var(--hf-well);
+}
+
+.hf-fader.tall::-webkit-slider-thumb {
+  width: 36px;
+  height: 22px;
+  margin: 0 0 0 -13px;
+  background: linear-gradient(transparent calc(50% - 1px), light-dark(#8b8b95, #c9c9cf) 0 calc(50% + 1px), transparent 0) center / 22px 100% no-repeat, var(--hf-sheen), light-dark(#fcfcfe, #6a6a73);
+}
+
+.hf-fader.tall::-moz-range-thumb {
+  width: 36px;
+  height: 22px;
+  background: linear-gradient(transparent calc(50% - 1px), light-dark(#8b8b95, #c9c9cf) 0 calc(50% + 1px), transparent 0) center / 22px 100% no-repeat, var(--hf-sheen), light-dark(#fcfcfe, #6a6a73);
 }
 
 /* A place to type is a well. */

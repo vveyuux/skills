@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hush</title>
+    <!-- One layout of many: a phone in one hand. What you look at is on top, what you touch lies under the thumb. Sounds to fall asleep to, and a moon that wanes until they stop. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="../hifi.css" />
+    <style>
+      :root {
+        --hf-tint: oklch(0.7 0.13 275);
+        --hf-amount: 7%;
+      }
+
+      body {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        min-height: 100dvh;
+      }
+
+      .sky {
+        display: grid;
+        gap: 18px;
+        place-content: center;
+        justify-items: center;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .sky h1 {
+        font-size: 24px;
+      }
+
+      .sky p {
+        margin: 2px 0 0;
+        color: var(--hf-quiet);
+      }
+
+      /* The object: a round window with a moon of lights. What is left of it is what is left of the time. */
+      .moon {
+        width: 256px;
+        height: 256px;
+        border-radius: 50%;
+        background: var(--hf-screen) radial-gradient(circle, color-mix(in srgb, #ffe9b8 calc(var(--full) * 16%), transparent), transparent 68%);
+        box-shadow: inset 0 3px 12px rgb(0 0 0 / 0.75), 0 0 0 9px var(--hf-panel), 0 -1px 0 9px var(--hf-hi), 0 0 0 10px var(--hf-rim), 0 26px 40px -14px var(--hf-dusk);
+      }
+
+      .moon circle {
+        fill: rgb(255 255 255 / 0.08);
+        transition: fill 300ms ease;
+      }
+
+      .moon .on {
+        fill: #ffe9b8;
+        transition-duration: 90ms;
+      }
+
+      .moon .on.dim {
+        fill: #c9b78f;
+      }
+
+      /* The deck fills the lower end of the screen, from edge to edge. */
+      .deck {
+        display: grid;
+        gap: 22px;
+        padding: 26px 20px max(24px, env(safe-area-inset-bottom));
+        border-radius: 30px 30px 0 0;
+      }
+
+      .mixer {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 4px;
+      }
+
+      .mixer label {
+        --hf-size: 172px;
+        display: grid;
+        gap: 10px;
+        justify-items: center;
+        width: 58px;
+        color: var(--hf-quiet);
+        font-weight: 500;
+        transition: color 200ms ease;
+      }
+
+      .mixer label.on {
+        color: var(--hf-ink);
+      }
+
+      .ends {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+
+      .ends .hf-segments {
+        flex: 1;
+      }
+
+      .ends .hf-segments label {
+        min-height: 44px;
+        padding-inline: 6px;
+      }
+
+      .play {
+        width: 72px;
+        height: 72px;
+        padding: 0;
+        border-radius: 50%;
+      }
+
+      /* With more room they lie side by side, as on a night table. */
+      @media (min-width: 760px) {
+        body {
+          grid-template: 1fr / 1fr 440px;
+          align-items: center;
+          max-width: 980px;
+          margin: auto;
+        }
+
+        .deck {
+          padding: 28px 26px;
+          border-radius: 26px;
+        }
+      }
+    </style>
+  </head>
+  <body class="hf">
+    <section class="sky">
+      <svg class="moon" id="moon" viewBox="-128 -128 256 256" role="img"></svg>
+      <div><h1 id="left"></h1><p id="until"></p></div>
+    </section>
+
+    <main class="hf-panel deck">
+      <div class="mixer" id="mixer"></div>
+      <div class="ends">
+        <div class="hf-segments" id="timer" role="radiogroup" aria-label="Stop after">
+          <label><input type="radio" name="timer" value="15" /><span>15</span></label>
+          <label><input type="radio" name="timer" value="30" /><span>30</span></label>
+          <label><input type="radio" name="timer" value="45" checked /><span>45</span></label>
+          <label><input type="radio" name="timer" value="60" /><span>60 min</span></label>
+        </div>
+        <button class="hf-key hf-main play" id="play" aria-label="Play"><svg viewBox="0 0 20 20" width="26" height="26"><path d="M6.500 4l9 6-9 6z" /></svg></button>
+      </div>
+    </main>
+
+    <script type="module">
+      const $ = (id) => document.getElementById(id)
+
+      // All of them are the same noise through another filter, and some swell in their own time.
+      const sounds = [
+        { name: 'Rain', level: 70, type: 'highpass', at: 1400, loud: 0.16 },
+        { name: 'Wind', level: 25, type: 'bandpass', at: 420, loud: 0.5, swell: 0.13 },
+        { name: 'Sea', level: 55, type: 'lowpass', at: 520, loud: 0.5, swell: 0.09 },
+        { name: 'Fire', level: 0, type: 'lowpass', at: 190, loud: 0.9, swell: 5 },
+        { name: 'Train', level: 0, type: 'lowpass', at: 130, loud: 1.3, swell: 1.7 },
+      ]
+      let audio
+      function start() {
+        audio = new AudioContext()
+        const noise = audio.createBuffer(1, audio.sampleRate * 4, audio.sampleRate)
+        const data = noise.getChannelData(0)
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+        const all = (audio.all = new GainNode(audio, { gain: 0 }))
+        all.connect(audio.destination)
+        for (const it of sounds) {
+          const source = new AudioBufferSourceNode(audio, { buffer: noise, loop: true })
+          const wave = new GainNode(audio, { gain: 1 })
+          it.gain = new GainNode(audio, { gain: 0 })
+          source.connect(new BiquadFilterNode(audio, { type: it.type, frequency: it.at })).connect(wave).connect(it.gain).connect(all)
+          if (it.swell) {
+            const slow = new OscillatorNode(audio, { frequency: it.swell })
+            slow.connect(new GainNode(audio, { gain: 0.45 })).connect(wave.gain)
+            slow.start()
+          }
+          source.start(0, Math.random() * 3)
+        }
+      }
+      const mix = () => audio && sounds.forEach((it) => it.gain.gain.setTargetAtTime((it.level / 100) ** 2 * it.loud, audio.currentTime, 0.05))
+
+      for (const it of sounds) {
+        const channel = document.createElement('label')
+        channel.innerHTML = `<input type="range" class="hf-fader tall" min="0" max="100" step="5" value="${it.level}" aria-orientation="vertical" /><span>${it.name}</span>`
+        const fader = channel.firstChild
+        const show = () => {
+          it.level = +fader.value
+          fader.style.setProperty('--hf-at', `${it.level}%`)
+          channel.classList.toggle('on', it.level > 0)
+          mix()
+        }
+        fader.oninput = show
+        $('mixer').append(channel)
+        show()
+      }
+
+      // The moon: dots in a circle, and a few darker ones for its seas.
+      const seas = [[-0.35, -0.4, 0.26], [0.2, -0.25, 0.2], [-0.1, 0.3, 0.3], [0.5, 0.25, 0.14]]
+      const lights = []
+      for (let y = -8; y <= 8; y++)
+        for (let x = -8; x <= 8; x++) {
+          if (Math.hypot(x, y) > 8.4) continue
+          const light = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+          for (const [name, value] of Object.entries({ cx: x * 12, cy: y * 12, r: 4.4 })) light.setAttribute(name, value)
+          light.classList.toggle('dim', seas.some(([a, b, r]) => Math.hypot(x / 8.4 - a, y / 8.4 - b) < r))
+          $('moon').append(light)
+          lights.push({ light, x: x / 8.4, y: y / 8.4 })
+        }
+
+      let seconds = 45 * 60
+      let playing = false
+      function tell() {
+        const full = seconds / 3600
+        for (const { light, x, y } of lights) light.classList.toggle('on', full > 0 && x <= -Math.cos(Math.PI * full) * Math.sqrt(Math.max(0, 1 - y * y)) + 0.04)
+        $('moon').style.setProperty('--full', full)
+        const minutes = Math.ceil(seconds / 60)
+        $('left').textContent = !minutes ? 'Good night' : playing ? `${minutes} minute${minutes === 1 ? '' : 's'} left` : `${minutes} minutes`
+        $('moon').ariaLabel = `${minutes} of 60 minutes`
+        const end = new Date(Date.now() + seconds * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+        $('until').textContent = !minutes ? 'It is quiet now' : playing ? `Quiet at ${end}` : 'Then it goes quiet by itself'
+      }
+      function turn(on) {
+        playing = on
+        if (on && !audio) start(), mix()
+        audio?.all.gain.setTargetAtTime(on ? 1 : 0, audio.currentTime, on ? 0.4 : 0.15)
+        $('play').ariaLabel = on ? 'Pause' : 'Play'
+        $('play').querySelector('path').setAttribute('d', on ? 'M7 4.500v11M13 4.500v11' : 'M6.500 4l9 6-9 6z')
+        if (on && !seconds) seconds = +document.querySelector('[name=timer]:checked').value * 60
+        tell()
+      }
+      $('play').onclick = () => turn(!playing)
+      $('timer').onchange = (e) => ((seconds = +e.target.value * 60), tell())
+      setInterval(() => {
+        if (!playing) return
+        seconds--
+        if (seconds < 60) audio.all.gain.setTargetAtTime(seconds / 60, audio.currentTime, 0.5) // the last minute fades
+        if (seconds <= 0) (seconds = 0), turn(false)
+        else tell()
+      }, 1000)
+      tell()
+    </script>
+  </body>
+</html>

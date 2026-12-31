@@ -8,20 +8,58 @@ Skills for AI agents that build things. Each one is a folder with a `SKILL.md`, 
 
 ## Hi-Fi Skeuomorphism
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="skills/hi-fi-skeuomorphism/assets/example-dark.webp" />
-  <img src="skills/hi-fi-skeuomorphism/assets/example-light.webp" alt="A garden watering app in this style: a list of zones in a well, lamp buttons as filters, a big knob in a ring of lights, and a chart of beads" />
-</picture>
+![Five products in this style, each with its own layout: a photo editor, a phone app with upright faders and a moon of lights, a board with repair tags, the website of a ferry, and a garden app with a list and a knob](skills/hi-fi-skeuomorphism/assets/examples.webp)
 
 It teaches the taste first: what to turn into a real thing and what not, when a light may be on, how much color is too much, and how things move. Then it gives the agent the material: CSS tokens for light and dark, parts such as keys, lamp buttons, knobs and displays, and a few helpers for motion and sound. No dependencies, and it works with any framework.
 
-The style comes from [PushAs](https://github.com/vveyuux/pushas), a desktop app for Git accounts.
+It is a material, not a template: your agent finds the layout that fits your product. The style comes from [PushAs](https://github.com/vveyuux/pushas), a desktop app for Git accounts.
+
+### One material, five layouts
+
+All of these come with the skill, as working pages in [`assets/examples`](skills/hi-fi-skeuomorphism/assets/examples).
+
+**A phone in one hand.** Sounds to sleep to. The moon wanes until they stop.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="skills/hi-fi-skeuomorphism/assets/examples/phone-dark.webp" />
+  <img src="skills/hi-fi-skeuomorphism/assets/examples/phone-light.webp" alt="A round display with a moon of lights over a deck with five upright faders and a play key" width="300" />
+</picture>
+
+**A board.** The repairs of a bike shop, on paper tags you drag from step to step.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="skills/hi-fi-skeuomorphism/assets/examples/board-dark.webp" />
+  <img src="skills/hi-fi-skeuomorphism/assets/examples/board-light.webp" alt="Four wells in the desk with paper tags in them, each with a colored end and a hole" />
+</picture>
+
+**A tool that fills the window.** A darkroom. The photo has the only color, and the strip of film chooses it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="skills/hi-fi-skeuomorphism/assets/examples/editor-dark.webp" />
+  <img src="skills/hi-fi-skeuomorphism/assets/examples/editor-light.webp" alt="A photo as a print on the desk, faders and a chart of dots on the right, a strip of film below" />
+</picture>
+
+**A website.** An island ferry. Large words, one departure board and the ticket you are about to buy.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="skills/hi-fi-skeuomorphism/assets/examples/page-dark.webp" />
+  <img src="skills/hi-fi-skeuomorphism/assets/examples/page-light.webp" alt="A large title, a dark board with departure times in dots, and a paper ticket with a stub" />
+</picture>
+
+**A list and one thing in it.** Water for a garden, with a knob for how much.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="skills/hi-fi-skeuomorphism/assets/examples/list-dark.webp" />
+  <img src="skills/hi-fi-skeuomorphism/assets/examples/list-light.webp" alt="A list of zones in a well, lamp buttons as filters, a big knob in a ring of lights, and a chart of beads" />
+</picture>
 
 Try it:
 
 > Build a settings page for my podcast app. I want it to feel like real hi-fi gear.
 
 > Make this dashboard tactile. It looks like every other admin template.
+
+> A one-page site for our climbing gym, with the free spots right now. Something you want to press.
 
 > Review this page with the hi-fi-skeuomorphism skill.
 

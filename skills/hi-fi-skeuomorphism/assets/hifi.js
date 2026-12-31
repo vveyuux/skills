@@ -151,14 +151,15 @@ export function knob(root, onchange = () => {}, { step = 1, says } = {}) {
 
 /**
  * Changes a list and lets the rows that stay glide to their new place, from wherever they are right now. New ones rise.
- * `flip(list, () => list.append(row))`
+ * `flip(list, () => list.append(row))`. With more lists, a row can go from one to another: `flip([one, two], change)`.
  */
-export function flip(list, change) {
-  const was = new Map([...list.children].map((row) => [row, row.getBoundingClientRect()]))
+export function flip(lists, change) {
+  const rows = () => [lists].flat().flatMap((list) => [...list.children])
+  const was = new Map(rows().map((row) => [row, row.getBoundingClientRect()]))
   change()
   if (still()) return
-  for (const row of list.children) for (const motion of row.getAnimations()) if (motion.id === 'flip') motion.cancel()
-  for (const row of list.children) {
+  for (const row of rows()) for (const motion of row.getAnimations()) if (motion.id === 'flip') motion.cancel()
+  for (const row of rows()) {
     const [from, to] = [was.get(row), row.getBoundingClientRect()]
     if (!from) row.animate([{ opacity: 0, transform: 'translateY(12px)' }, {}], { id: 'flip', duration: 260, delay: 90, easing: EASE, fill: 'backwards' })
     else if (from.left !== to.left || from.top !== to.top) row.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, {}], { id: 'flip', duration: 300, easing: GLIDE })
