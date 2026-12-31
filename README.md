@@ -1,6 +1,6 @@
 # Skills
 
-Skills that teach AI agents to design. Each one is a look with a character of its own, taken from a real app: what it is made of, how it moves, and the taste to know when it is right.
+Design skills for AI agents. Each one is a look with a character of its own, taken from a real app: what it is made of, how it moves, and the taste to know when it is right.
 
 They are not templates. Your agent gets the material and the rules, and finds the layout that fits your product. They work with any framework, and with Claude Code, Codex, Cursor and every other agent that reads the [open format](https://agentskills.io).
 

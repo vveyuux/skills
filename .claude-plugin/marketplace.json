@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "vveyuux-skills",
-  "description": "Skills that teach AI agents to design. Each one is a look taken from a real app, and installs by itself.",
+  "description": "Design skills for AI agents. Each one installs by itself.",
   "owner": {
     "name": "vveyuux",
     "url": "https://github.com/vveyuux"
