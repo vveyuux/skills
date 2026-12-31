@@ -16,7 +16,9 @@ It is a material, not a template: your agent finds the layout that fits your pro
 
 That is for Claude Code. For Codex, Cursor and others: `npx skills add vveyuux/skills --skill hi-fi-skeuomorphism`
 
-## Try it
+## Use it
+
+Say what you want to build and how it should feel, and the agent takes the skill by itself. To be sure that it does, type `/hi-fi` in Claude Code and choose it from the list, or write its name in your message.
 
 > Build a settings page for my podcast app. I want it to feel like real hi-fi gear.
 

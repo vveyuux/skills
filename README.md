@@ -34,9 +34,19 @@ npx skills add vveyuux/skills --skill hi-fi-skeuomorphism
 
 **By hand:** copy the folder from `skills/` to where your agent looks for skills. For Claude Code that is `~/.claude/skills/`, or `.claude/skills/` in one project.
 
-Then ask for what you want to build. The agent picks the skill up by itself, or you name it:
+## Use it
 
-> Review this page with the hi-fi-skeuomorphism skill.
+Say what you want to build and how it should feel. The agent takes the skill that fits:
+
+> Build a settings page for my podcast app. I want it to feel like real hi-fi gear.
+
+To be sure that it takes the one you mean, name it. In Claude Code, type `/` and the first letters of its name, and choose it from the list:
+
+```
+/hi-fi-skeuomorphism:hi-fi-skeuomorphism a settings page for my podcast app
+```
+
+The name is there twice because the first is the plugin and the second the skill in it. With a folder you copied by hand it is only `/hi-fi-skeuomorphism`. In other agents, write the name in your message.
 
 ## How this repo works
 
