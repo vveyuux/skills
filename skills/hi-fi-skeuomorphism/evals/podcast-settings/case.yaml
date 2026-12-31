@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: podcast-settings
+expected_outcome: |
+  A settings window with a real, working control for every setting, in the material language of the skill (keys, wells, lamps, dots), readable and calm, in light and dark.

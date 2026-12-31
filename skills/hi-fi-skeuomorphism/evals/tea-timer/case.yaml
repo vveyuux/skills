@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: tea-timer
+expected_outcome: |
+  A small working timer that feels like one physical device: choosing a tea, adjusting the time, start and pause, and a clear end, without costume details.

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Drip</title>
+    <!-- An example of the style: a small app that waters a garden. Open it through a local server, as it loads a module. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="hifi.css" />
+    <style>
+      /* Only where things go. What they look like is in hifi.css. */
+      body {
+        display: grid;
+        gap: 22px;
+        max-width: 1160px;
+        min-height: 100vh;
+        margin: auto;
+        padding: 16px 28px 24px;
+        align-content: start;
+      }
+
+      header,
+      .head,
+      .filters,
+      .row,
+      .below,
+      .legend {
+        display: flex;
+        align-items: center;
+      }
+
+      header {
+        justify-content: space-between;
+      }
+
+      .badge {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 4px 4px 4px 14px;
+        border-radius: 999px;
+        background: var(--hf-tile) var(--hf-sheen);
+        box-shadow: var(--hf-key);
+      }
+
+      .badge .hf-screen {
+        border-radius: 999px;
+        padding: 6px 12px;
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: 1fr 292px;
+        gap: 20px;
+        padding: 20px;
+      }
+
+      .head {
+        gap: 12px;
+        min-height: 38px;
+        padding-left: 6px;
+      }
+
+      .head .hf-field {
+        width: 200px;
+        margin-left: auto;
+        border-radius: 999px;
+        padding-inline: 16px;
+      }
+
+      .filters {
+        gap: 10px;
+        margin: 16px 0 14px;
+        padding-left: 6px;
+      }
+
+      main > section {
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* It fills its place, so it keeps its size when there are fewer rows. */
+      .list {
+        display: grid;
+        flex: 1;
+        align-content: start;
+        gap: 2px;
+        margin: 0;
+        padding: 8px;
+        list-style: none;
+      }
+
+      .row {
+        position: relative;
+        isolation: isolate;
+        gap: 16px;
+        height: 60px;
+        padding: 0 10px 0 14px;
+        border-radius: 9px;
+      }
+
+      /* The chosen row comes out of the well, where it is. */
+      .row::before {
+        content: '';
+        position: absolute;
+        inset: 1px;
+        z-index: -1;
+        border-radius: inherit;
+        background: var(--hf-tile) var(--hf-sheen);
+        box-shadow: var(--hf-key);
+        opacity: 0;
+        transform: scale(0.97);
+        transition: transform 0s 120ms, opacity 120ms ease;
+      }
+
+      .row:has([aria-pressed='true'])::before {
+        opacity: 1;
+        transform: none;
+        transition: transform 220ms var(--hf-ease), opacity 100ms ease;
+      }
+
+      .pick {
+        display: grid;
+        flex: 1;
+        gap: 1px;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .pick::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+      }
+
+      .pick strong {
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      .pick span,
+      .quiet {
+        color: var(--hf-quiet);
+        font-size: 13px;
+      }
+
+      .deck {
+        gap: 14px;
+        align-items: center;
+        padding: 4px 6px;
+      }
+
+      .deck h2 {
+        font-size: 19px;
+      }
+
+      .deck .hf-screen {
+        width: 116px;
+        height: 44px;
+      }
+
+      .deck .hf-main {
+        width: 100%;
+        height: 42px;
+        margin-top: auto;
+      }
+
+      .title {
+        text-align: center;
+      }
+
+      .below {
+        gap: 24px;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding: 0 8px;
+      }
+
+      .days {
+        display: flex;
+        justify-content: space-between;
+        margin: 6px 0 0;
+      }
+
+      .legend {
+        gap: 20px;
+        margin-top: 12px;
+      }
+
+      .legend span {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .total {
+        display: grid;
+        gap: 10px;
+        justify-items: end;
+      }
+
+      .hf-dock {
+        justify-self: center;
+      }
+
+      .hf-dialog {
+        width: 420px;
+      }
+
+      .form {
+        display: grid;
+        gap: 18px;
+      }
+
+      .form > label,
+      .form fieldset {
+        display: grid;
+        gap: 7px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        font-weight: 500;
+      }
+
+      .ends {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+
+      @media (max-width: 860px) {
+        body {
+          padding: 12px;
+        }
+
+        main {
+          grid-template-columns: 1fr;
+          padding: 14px;
+        }
+
+        .head,
+        .filters,
+        .below {
+          flex-wrap: wrap;
+        }
+
+        .head .hf-field {
+          width: 100%;
+        }
+
+        .row .hf-beads,
+        .hf-beads:not(.small) > div:nth-child(-n + 14),
+        .days span:nth-child(-n + 2) {
+          display: none;
+        }
+
+        .below {
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body class="hf hf-holes">
+    <header>
+      <div class="badge"><span data-dots="Drip" data-size="17"></span><span class="hf-screen"><span data-dots="24°C" data-size="14" data-unlit data-label="24 degrees outside"></span></span></div>
+      <div class="hf-segments" role="radiogroup" aria-label="Theme">
+        <label><input type="radio" name="theme" value="" checked /><span>Auto</span></label>
+        <label><input type="radio" name="theme" value="light" /><span>Light</span></label>
+        <label><input type="radio" name="theme" value="dark" /><span>Dark</span></label>
+      </div>
+    </header>
+
+    <main class="hf-panel">
+      <section>
+        <div class="head">
+          <span class="hf-screen" id="many"></span>
+          <h1 data-dots="Zones" data-size="20"></h1>
+          <button class="hf-notice" id="stuck"><i class="hf-lamp"></i>1 valve is stuck</button>
+          <input class="hf-field" type="search" placeholder="Find a zone" aria-label="Find a zone" />
+        </div>
+        <div class="filters" id="filters" role="group" aria-label="Show only"></div>
+        <ul class="list hf-well" id="list"></ul>
+      </section>
+
+      <section class="deck" aria-label="Water">
+        <div class="title"><h2 id="name"></h2><span class="quiet" id="last"></span></div>
+        <div class="hf-knob" id="knob"><div class="hf-dial" role="slider" tabindex="0" aria-label="Liters each time" aria-valuemin="0" aria-valuemax="12" aria-valuenow="6"></div></div>
+        <div class="hf-screen" id="liters"></div>
+        <div class="hf-segments" role="radiogroup" aria-label="When">
+          <label><input type="radio" name="when" checked /><span>Dawn</span></label>
+          <label><input type="radio" name="when" /><span>Dusk</span></label>
+          <label><input type="radio" name="when" /><span>Both</span></label>
+        </div>
+        <button class="hf-button hf-main" id="water"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2c2.500 3 4 5 4 7a4 4 0 0 1-8 0c0-2 1.500-4 4-7z" /></svg>Water now</button>
+      </section>
+    </main>
+
+    <section class="below">
+      <div>
+        <div class="hf-beads" id="chart" role="img" aria-label="Water in the last 30 days" style="--hf-rows: 7"></div>
+        <p class="days quiet"><span>Jun 2</span><span>Jun 9</span><span>Jun 16</span><span>Jun 23</span><span>Today</span></p>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="total"><span data-dots="318" data-size="84" data-shine></span><span class="quiet">liters in 30 days</span></div>
+    </section>
+
+    <nav class="hf-dock" aria-label="Views">
+      <button class="hf-key" aria-current="page" aria-label="Zones" title="Zones"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M3.500 3.500h5v5h-5zM11.500 3.500h5v5h-5zM3.500 11.500h5v5h-5zM11.500 11.500h5v5h-5z" /></svg></button>
+      <button class="hf-key" aria-label="Calendar" title="Calendar"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M3.500 5h13v11.500h-13zM3.500 8.500h13M7 3v3M13 3v3" /></svg></button>
+      <button class="hf-key" id="add" style="padding: 0 14px 0 11px"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>Add a zone</button>
+      <button class="hf-key" aria-label="Settings" title="Settings"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M3 6.500h6.500M13.500 6.500H17M3 13.500h2.500M9.500 13.500H17" /><circle cx="11.500" cy="6.500" r="2" /><circle cx="7.500" cy="13.500" r="2" /></svg></button>
+    </nav>
+
+    <dialog class="hf-dialog" id="dialog" aria-labelledby="new">
+      <form class="form" method="dialog">
+        <h2 id="new">Add a zone</h2>
+        <label>Name<input class="hf-field" name="name" placeholder="Herbs by the door" required /></label>
+        <label>Valve<select class="hf-choice"><option>Valve 7</option><option>Valve 8</option></select></label>
+        <fieldset><legend style="padding: 0 0 7px">Where it is</legend><div class="filters" style="margin: 0; padding: 0" id="places"></div></fieldset>
+        <div class="ends"><button class="hf-button" type="button" id="cancel">Cancel</button><button class="hf-button hf-main">Add it</button></div>
+      </form>
+    </dialog>
+
+    <script type="module">
+      import { dots, flip, knob, leave, show, toast } from './hifi.js'
+
+      const $ = (id) => document.getElementById(id)
+      // Hue and tone in OKLCH, so all groups are equally bright.
+      const color = (hue, light = 0.62) => `oklch(${light} 0.17 ${hue})`
+      const groups = { beds: color(155), pots: color(264), roof: color(350), indoor: color(92, 0.78) }
+      const zones = [
+        { name: 'Tomatoes', group: 'beds', liters: 8, last: 'Today at 5:40 AM', on: true, days: [2, 0, 3, 1, 0, 3, 0, 2, 2, 0, 3, 1] },
+        { name: 'Basil and mint', group: 'pots', liters: 3, last: 'Today at 5:52 AM', on: true, days: [1, 1, 1, 0, 1, 1, 2, 0, 1, 1, 0, 1] },
+        { name: 'Climbing roses', group: 'beds', liters: 11, last: 'Yesterday at 7:10 PM', on: true, days: [0, 3, 0, 0, 3, 0, 0, 4, 0, 0, 3, 0] },
+        { name: 'Sedum', group: 'roof', liters: 2, last: 'Jun 24', on: false, days: [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0] },
+        { name: 'Ferns', group: 'indoor', liters: 4, last: 'Today at 6:05 AM', on: true, days: [1, 0, 1, 1, 0, 1, 1, 0, 2, 0, 1, 1] },
+        { name: 'Lettuce', group: 'beds', liters: 6, last: 'Today at 5:46 AM', on: true, days: [2, 2, 1, 2, 0, 2, 2, 3, 1, 2, 2, 1] },
+      ]
+      let chosen = zones[0]
+      const only = new Set()
+
+      for (const it of document.querySelectorAll('[data-dots]')) it.replaceChildren(dots(it.dataset.dots, { size: +it.dataset.size, unlit: 'unlit' in it.dataset, shine: 'shine' in it.dataset, label: it.dataset.label ?? it.dataset.dots }))
+      const count = (node, number, size) => node.replaceChildren(dots(String(number).padStart(2, '0'), { size, unlit: true, label: String(number) }))
+
+      const set = knob($('knob'), (liters) => {
+        chosen.liters = liters
+        count($('liters'), liters, 24)
+        chosen.row.querySelector('.pick span').textContent = says(chosen)
+      })
+      const says = (zone) => `${zone.group} · ${zone.liters} liters`
+
+      function choose(zone) {
+        chosen = zone
+        for (const it of zones) it.row.querySelector('.pick').ariaPressed = String(it === zone)
+        $('name').textContent = zone.name
+        $('last').textContent = zone.last
+        $('knob').style.setProperty('--hf-color', groups[zone.group])
+        set(zone.liters)
+        count($('liters'), zone.liters, 24)
+      }
+
+      for (const zone of zones) {
+        const row = (zone.row = document.createElement('li'))
+        row.className = 'row'
+        row.style.setProperty('--hf-color', groups[zone.group])
+        const letter = dots(zone.name[0], { size: 34, unlit: true })
+        letter.style.color = groups[zone.group]
+        letter.ariaHidden = 'true'
+        const pick = document.createElement('button')
+        pick.className = 'pick'
+        pick.append(Object.assign(document.createElement('strong'), { textContent: zone.name }), Object.assign(document.createElement('span'), { textContent: says(zone) }))
+        pick.onclick = () => choose(zone)
+        const days = document.createElement('div')
+        days.className = 'hf-beads small'
+        days.ariaHidden = 'true'
+        days.style.setProperty('--hf-rows', 4)
+        days.innerHTML = zone.days.map((n) => `<div>${`<i style="--hf-color: ${groups[zone.group]}"></i>`.repeat(n)}</div>`).join('')
+        const toggle = document.createElement('button')
+        toggle.className = 'hf-toggle small'
+        toggle.role = 'switch'
+        toggle.ariaChecked = String(zone.on)
+        toggle.ariaLabel = `Water ${zone.name}`
+        toggle.onclick = () => (toggle.ariaChecked = String((zone.on = !zone.on)))
+        row.append(letter, pick, days, toggle)
+        $('list').append(row)
+      }
+
+      const tag = (name, number, press) => {
+        const it = document.createElement('button')
+        it.type = 'button'
+        it.className = 'hf-tag'
+        it.ariaPressed = 'false'
+        it.style.setProperty('--hf-color', groups[name])
+        it.append(Object.assign(document.createElement('span'), { textContent: name }))
+        if (number) it.append(Object.assign(document.createElement('small'), { textContent: number }))
+        it.onclick = () => press(it)
+        return it
+      }
+      for (const name in groups) {
+        $('filters').append(
+          tag(name, zones.filter((zone) => zone.group === name).length, (it) => {
+            const on = !only.delete(name) && !!only.add(name)
+            it.ariaPressed = String(on)
+            const seen = zones.filter((zone) => !only.size || only.has(zone.group))
+            flip($('list'), () => $('list').replaceChildren(...seen.map((zone) => zone.row)))
+            count($('many'), seen.length, 15)
+          }),
+        )
+        $('places').append(tag(name, 0, (it) => it.parentElement.childNodes.forEach((other) => (other.ariaPressed = String(other === it)))))
+        const sign = document.createElement('span')
+        sign.innerHTML = `<i class="hf-lamp" style="--hf-color: ${groups[name]}"></i>${name}`
+        $('legend').append(sign)
+      }
+
+      const height = [3, 2, 0, 4, 3, 5, 1, 3, 4, 0, 2, 6, 4, 3, 3, 1, 5, 4, 2, 0, 3, 7, 4, 3, 2, 4, 1, 3, 5, 4]
+      $('chart').innerHTML = height.map((n, day) => `<div>${Array.from({ length: n }, (_, i) => `<i style="--hf-color: ${groups[['beds', 'beds', 'pots', 'pots', 'indoor', 'roof', 'roof'][(i + (day % 3 === 0 ? 1 : 0)) % 7]]}"></i>`).join('')}</div>`).join('')
+
+      count($('many'), zones.length, 15)
+      choose(zones[0])
+
+      $('places').firstChild.ariaPressed = 'true'
+
+      for (const it of document.getElementsByName('theme')) it.onchange = () => (document.documentElement.dataset.theme = it.value)
+      $('water').onclick = () => toast(`${chosen.name} get ${chosen.liters} liters now`, { act: { label: 'Stop', run: () => toast('Stopped') } })
+      $('stuck').onclick = () => toast('The valve of Sedum does not close', { kind: 'bad' })
+      $('add').onclick = () => show($('dialog'))
+      $('cancel').onclick = () => leave($('dialog'))
+      $('dialog').querySelector('form').onsubmit = (e) => (e.preventDefault(), leave($('dialog')).then(() => toast('Added')))
+    </script>
+  </body>
+</html>

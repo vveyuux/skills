@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "vveyuux-skills",
+  "description": "Skills for AI agents. Each one installs by itself.",
+  "owner": {
+    "name": "vveyuux",
+    "url": "https://github.com/vveyuux"
+  },
+  "plugins": [
+    {
+      "name": "hi-fi-skeuomorphism",
+      "source": "./skills/hi-fi-skeuomorphism",
+      "description": "Interfaces that look and feel like a well-made piece of hi-fi gear: real keys, glass lamps and dot-matrix displays, with the calm and motion of a modern app.",
+      "category": "design",
+      "keywords": ["design", "ui", "skeuomorphism", "tactile", "css"]
+    }
+  ]
+}

@@ -1,0 +1,1059 @@
+/*
+ * Hi-Fi Skeuomorphism: materials, then parts. No dependencies.
+ * Copy it into the project and keep what you use. Everything starts with hf-, so it can live beside any other library.
+ * State is read from the aria attributes, so what a lamp says and what a screen reader says can never differ.
+ */
+
+@property --hf-tint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f0803f;
+}
+
+@property --hf-amount {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+/* ---------- The only two things to choose per product ---------- */
+
+:root {
+  color-scheme: light dark;
+  --hf-tint: #f0803f; /* the color of the lamps */
+  --hf-amount: 0%; /* how much of it goes into the surfaces: 0% to 8% */
+}
+
+/* ---------- Materials. The light comes from above ---------- */
+
+/* Set another tint for one area on an element with .hf-look, or everything mixed from it keeps the tint of the page. */
+:root,
+.hf-look {
+  /* Edges and shadows */
+  --hf-hi: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.12)); /* light on an upper edge */
+  --hf-rim: light-dark(rgb(34 34 56 / 0.22), rgb(0 0 0 / 0.5)); /* the line around a thing */
+  --hf-dusk: light-dark(rgb(34 34 56 / 0.3), rgb(0 0 0 / 0.5)); /* the shadow it throws */
+
+  /* Surfaces, from the back to the front */
+  --hf-desk: light-dark(color-mix(in oklab, var(--hf-tint) var(--hf-amount), #d2d2d9), color-mix(in oklab, var(--hf-tint) var(--hf-amount), #161618));
+  --hf-panel: light-dark(color-mix(in oklab, var(--hf-tint) calc(var(--hf-amount) * 0.7), #f1f1f5), color-mix(in oklab, var(--hf-tint) calc(var(--hf-amount) * 0.7), #29292d));
+  --hf-card: light-dark(color-mix(in oklab, var(--hf-tint) calc(var(--hf-amount) * 0.4), #f8f8fb), color-mix(in oklab, var(--hf-tint) calc(var(--hf-amount) * 0.6), #2d2d32));
+  --hf-well: light-dark(color-mix(in oklab, var(--hf-tint) var(--hf-amount), #d6d6de), color-mix(in oklab, var(--hf-tint) calc(var(--hf-amount) * 0.8), #1b1b1e));
+  --hf-tile: light-dark(color-mix(in oklab, var(--hf-tint) calc(var(--hf-amount) * 0.6), #fcfcfe), color-mix(in oklab, var(--hf-tint) calc(var(--hf-amount) * 1.4), #44444b));
+  --hf-tile-hover: light-dark(color-mix(in oklab, var(--hf-tint) calc(var(--hf-amount) * 0.6), #ffffff), color-mix(in oklab, var(--hf-tint) calc(var(--hf-amount) * 1.4), #515159));
+  --hf-line: light-dark(#bfbfc9, #4a4a51);
+  --hf-ring: light-dark(#8b8b95, #66666e); /* a lamp that is off, on a surface */
+  --hf-screen: light-dark(#25272d, #0d0d0f); /* glass is dark by day too */
+
+  /* Text */
+  --hf-ink: light-dark(#1c1c1e, #f1f1f3);
+  --hf-on-ink: light-dark(#ffffff, #161618);
+  --hf-quiet: light-dark(#4b4b53, #b2b2ba); /* still 4.5 : 1 on a key */
+
+  /* Light */
+  --hf-lamp: light-dark(color-mix(in oklab, var(--hf-tint) 78%, #000), color-mix(in oklab, var(--hf-tint) 82%, #fff)); /* the tint, clear enough for icons and text */
+  --hf-glow: light-dark(color-mix(in srgb, var(--hf-tint) 22%, transparent), color-mix(in srgb, var(--hf-tint) 15%, transparent));
+  --hf-unlit: light-dark(rgb(28 28 30 / 0.1), rgb(255 255 255 / 0.09)); /* a dot that is off */
+
+  /* Look at this */
+  --hf-alert: light-dark(#e2621f, #f0834c);
+  --hf-alert-text: light-dark(#97390c, #ffae85);
+  --hf-alert-well: light-dark(#fbe9e0, #40271a);
+
+  /* How the light falls on a face. Goes after the color: `background: var(--hf-tile) var(--hf-sheen)` */
+  --hf-sheen: linear-gradient(light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.1)), transparent 60%, light-dark(rgb(34 34 56 / 0.06), rgb(0 0 0 / 0.16)));
+  --hf-sheet: linear-gradient(light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.05)), transparent 180px);
+  --hf-gloss: linear-gradient(light-dark(rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.7)), transparent 55%, light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.16)));
+  /* Goes before a color: `background: var(--hf-bead), var(--color)` */
+  --hf-bead: radial-gradient(circle at 36% 24%, rgb(255 255 255 / 0.7), transparent 44%), linear-gradient(transparent 45%, rgb(0 0 0 / 0.24));
+  --hf-metal: conic-gradient(from 20deg, var(--hf-mid), var(--hf-top) 12%, var(--hf-mid) 25%, var(--hf-low) 38%, var(--hf-mid) 50%, var(--hf-top) 62%, var(--hf-mid) 75%, var(--hf-low) 88%, var(--hf-mid));
+  --hf-top: light-dark(#ffffff, #62626b);
+  --hf-mid: light-dark(#ececf0, #45454d);
+  --hf-low: light-dark(#cbcbd3, #2a2a30);
+
+  /* How far it stands out, or lies in. Each is one box-shadow */
+  --hf-key: inset 0 1px 0 var(--hf-hi), 0 0 0 1px var(--hf-rim), 0 2px 2px var(--hf-rim), 0 5px 9px -3px var(--hf-dusk);
+  --hf-inked: inset 0 1px 0 rgb(255 255 255 / 0.34), 0 0 0 1px var(--hf-rim), 0 2px 2px var(--hf-rim), 0 6px 10px -3px var(--hf-dusk);
+  --hf-pressed: inset 0 2px 5px var(--hf-dusk), inset 0 0 0 1px var(--hf-rim), 0 1px 0 var(--hf-hi);
+  --hf-well-shadow: inset 0 2px 6px var(--hf-dusk), inset 0 0 0 1px light-dark(rgb(34 34 56 / 0.12), rgb(0 0 0 / 0.3)), 0 1px 0 var(--hf-hi);
+  --hf-plate: inset 0 1px 0 var(--hf-hi), 0 0 0 1px var(--hf-rim), 0 2px 4px var(--hf-rim), 0 24px 48px -16px var(--hf-dusk);
+  --hf-float: inset 0 1px 0 var(--hf-hi), 0 0 0 1px var(--hf-rim), 0 4px 10px var(--hf-rim), 0 34px 70px -12px light-dark(rgb(34 34 56 / 0.42), rgb(0 0 0 / 0.75));
+  --hf-led: inset 0 1px 1px rgb(255 255 255 / 0.5), inset 0 -1px 1px rgb(0 0 0 / 0.18);
+
+  /* Motion: at once, and then it settles */
+  --hf-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --hf-glide: cubic-bezier(0.5, 0, 0.15, 1);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* ---------- The desk: what everything stands on ---------- */
+
+.hf {
+  margin: 0;
+  background:
+    radial-gradient(50% 45% at 80% 78%, var(--hf-glow), transparent),
+    radial-gradient(60% 50% at 40% 80%, light-dark(rgb(255 255 255 / 0.75), transparent), transparent),
+    var(--hf-desk);
+  background-attachment: fixed;
+  color: var(--hf-ink);
+  font: 14px/1.45 'Anuphan', 'IBM Plex Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* :where() counts for nothing, so any class below, or of yours, wins over these. */
+:where(.hf) *,
+:where(.hf) *::before,
+:where(.hf) *::after {
+  box-sizing: border-box;
+}
+
+:where(.hf button, .hf input, .hf select, .hf textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+:where(.hf h1, .hf h2, .hf h3) {
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+:where(.hf) :focus-visible {
+  outline: 2px solid var(--hf-lamp);
+  outline-offset: 2px;
+}
+
+/* Small holes in the desk, which fade out where the content begins. Never behind another grid of dots. */
+.hf-holes::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle, light-dark(rgb(34 34 56 / 0.26), rgb(0 0 0 / 0.75)) 1.1px, transparent 1.6px) 0 0 / 22px 22px,
+    radial-gradient(circle, var(--hf-hi) 1.2px, transparent 1.7px) 0 1px / 22px 22px;
+  -webkit-mask-image: linear-gradient(#000 40%, transparent 60%);
+  mask-image: linear-gradient(#000 40%, transparent 60%);
+  pointer-events: none;
+}
+
+/* ---------- Surfaces ---------- */
+
+/* The big sheet that holds the work. One in a window, two at most. */
+.hf-panel {
+  border-radius: 22px;
+  background: var(--hf-panel) var(--hf-sheet);
+  box-shadow: var(--hf-plate);
+}
+
+/* Lies deeper: a list, a place for things. */
+.hf-well {
+  border-radius: 14px;
+  background: var(--hf-well);
+  box-shadow: var(--hf-well-shadow);
+}
+
+/* A bar of keys that belong together. Its radius is that of a key plus its padding. */
+.hf-dock {
+  display: flex;
+  gap: 8px;
+  width: fit-content;
+  padding: 8px;
+  border-radius: 20px;
+  background: var(--hf-panel) var(--hf-sheen);
+  box-shadow: var(--hf-plate);
+}
+
+.hf-dock > .hf-key {
+  min-width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+/* ---------- Keys ---------- */
+
+.hf-button,
+.hf-key {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: var(--hf-tile) var(--hf-sheen);
+  box-shadow: var(--hf-key);
+  color: var(--hf-ink);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 140ms var(--hf-ease), background-color 140ms ease, box-shadow 140ms ease, color 180ms ease;
+}
+
+/* With a word: a pill. */
+.hf-button {
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+/* With an icon: a square key. With a word beside the icon, `padding: 0 14px 0 11px`. */
+.hf-key {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 11px;
+}
+
+.hf-key svg,
+.hf-button svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+:is(.hf-button, .hf-key):hover:enabled {
+  background-color: var(--hf-tile-hover);
+}
+
+/* Goes in as far as it stood out. */
+:is(.hf-button, .hf-key):active:enabled {
+  box-shadow: var(--hf-pressed);
+  transform: translateY(1px) scale(0.985);
+}
+
+/* Stays down: the view you are in, or while it works. A light comes on behind its icon. */
+.hf-key:is([aria-pressed='true'], [aria-current]:not([aria-current='false']), [aria-expanded='true'], [aria-busy='true']),
+.hf-key:is([aria-pressed='true'], [aria-current]:not([aria-current='false'])):hover:enabled {
+  background: var(--hf-well);
+  box-shadow: var(--hf-pressed);
+  color: var(--hf-lamp);
+}
+
+:is(.hf-button, .hf-key):disabled:not([aria-busy='true']) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* What to do next. One in a place. */
+.hf-main {
+  background: var(--hf-ink) var(--hf-gloss);
+  box-shadow: var(--hf-inked);
+  color: var(--hf-on-ink);
+}
+
+.hf-main:hover:enabled {
+  background-color: color-mix(in srgb, var(--hf-ink) 85%, var(--hf-card));
+}
+
+.hf-main:active:enabled {
+  box-shadow: inset 0 3px 6px rgb(0 0 0 / 0.4), 0 1px 0 var(--hf-hi);
+}
+
+/* What takes something away for good. */
+.hf-danger {
+  background: var(--hf-alert) var(--hf-gloss);
+  box-shadow: var(--hf-inked);
+  color: #1c1c1e;
+}
+
+.hf-danger:hover:enabled {
+  background-color: color-mix(in srgb, var(--hf-alert) 86%, #fff);
+}
+
+/* Lies flat until you point at it. For what is in every row. */
+.hf-plain:not(:hover, :focus-visible, [aria-pressed='true'], [aria-expanded='true']) {
+  background: none;
+  box-shadow: none;
+  color: var(--hf-quiet);
+}
+
+/* One key in two parts: what it does, and how. */
+.hf-duo {
+  display: inline-flex;
+  gap: 1px;
+}
+
+.hf-duo > .hf-key:first-child {
+  border-radius: 11px 0 0 11px;
+}
+
+.hf-duo > .hf-key:last-child {
+  min-width: 20px;
+  padding: 0 3px;
+  border-radius: 0 11px 11px 0;
+  color: var(--hf-quiet);
+}
+
+/* A key of the keyboard, for shortcuts. */
+.hf-cap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--hf-tile) var(--hf-sheen);
+  box-shadow: var(--hf-key);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* ---------- Choosing ---------- */
+
+/* On or off: `<button role="switch" aria-checked="true" class="hf-toggle">`. The cap has a light in it. */
+.hf-toggle {
+  position: relative;
+  flex-shrink: 0;
+  width: 62px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hf-well);
+  box-shadow: var(--hf-well-shadow);
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.hf-toggle[aria-checked='true'] {
+  background-color: var(--hf-tint);
+}
+
+.hf-toggle::before,
+.hf-toggle::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  transition: transform 260ms var(--hf-ease), background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.hf-toggle::before {
+  top: 3px;
+  left: 3px;
+  width: 28px;
+  height: 28px;
+  background: light-dark(#f4f4f7, #6a6a73) var(--hf-sheen);
+  box-shadow: var(--hf-key);
+}
+
+.hf-toggle::after {
+  top: 13px;
+  left: 13px;
+  width: 8px;
+  height: 8px;
+  background: var(--hf-well);
+  box-shadow: inset 0 1px 2px var(--hf-dusk);
+}
+
+.hf-toggle[aria-checked='true']::before,
+.hf-toggle[aria-checked='true']::after {
+  transform: translateX(28px);
+}
+
+.hf-toggle[aria-checked='true']::after {
+  background: color-mix(in oklab, var(--hf-tint) 88%, #fff);
+  box-shadow: var(--hf-led), 0 0 7px var(--hf-tint);
+}
+
+/* In the rows of a list. Its well stays gray and only the light in the cap burns: a column of full ones shouts. */
+.hf-toggle.small {
+  width: 46px;
+  height: 26px;
+}
+
+.hf-toggle.small[aria-checked='true'] {
+  background-color: var(--hf-well);
+}
+
+.hf-toggle.small::before {
+  width: 20px;
+  height: 20px;
+}
+
+.hf-toggle.small::after {
+  top: 9.5px;
+  left: 9.5px;
+  width: 7px;
+  height: 7px;
+}
+
+.hf-toggle.small[aria-checked='true']::before,
+.hf-toggle.small[aria-checked='true']::after {
+  transform: translateX(20px);
+}
+
+/*
+ * One of a few: radio buttons in a well.
+ * <div class="hf-segments" role="radiogroup" aria-label="…"><label><input type="radio" name="…" checked /><span>Day</span></label>…</div>
+ * The mark comes up where it is. It does not slide over from the last one.
+ */
+.hf-segments {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--hf-well);
+  box-shadow: var(--hf-well-shadow);
+}
+
+.hf-segments label {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: 1 0 auto;
+  place-items: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  color: var(--hf-quiet);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.hf-segments input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.hf-segments label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--hf-ink) var(--hf-gloss);
+  box-shadow: var(--hf-inked);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: transform 0s 120ms, opacity 120ms ease;
+}
+
+.hf-segments label:hover {
+  color: var(--hf-ink);
+}
+
+.hf-segments label:has(:checked) {
+  color: var(--hf-on-ink);
+}
+
+.hf-segments label:has(:checked)::after {
+  opacity: 1;
+  transform: none;
+  transition: transform 220ms var(--hf-ease), opacity 100ms ease;
+}
+
+.hf-segments label:has(:focus-visible) {
+  outline: 2px solid var(--hf-lamp);
+  outline-offset: 4px;
+}
+
+/*
+ * A lamp button: glass with a bulb behind it. For filters, tags and modes that can be on together.
+ * <button class="hf-tag" aria-pressed="false" style="--hf-color: oklch(0.61 0.19 264)"><span>roof</span><small>3</small></button>
+ */
+.hf-tag {
+  --hf-color: #74747e; /* clear glass */
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  max-width: 202px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid rgb(0 0 0 / 0.55); /* the frame is dark by day too */
+  border-radius: 11px;
+  background: linear-gradient(rgb(255 255 255 / 0.28) 1px, transparent 1px) padding-box, linear-gradient(#55555d, #222226) padding-box;
+  box-shadow: 0 3px 0 -1px var(--hf-dusk); /* there can be dozens, so this is the only shadow */
+  color: color-mix(in oklab, var(--hf-color) 38%, #fff);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 160ms ease, transform 160ms var(--hf-ease);
+}
+
+/* The glass, and over it the same glass with the light on. */
+.hf-tag::before,
+.hf-tag::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: 7px;
+}
+
+.hf-tag::before {
+  outline: 1px solid rgb(0 0 0 / 0.7);
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.055) 0 1px, transparent 1px 3px),
+    linear-gradient(rgb(0 0 0 / 0.42), transparent 4px),
+    linear-gradient(rgb(255 255 255 / 0.2), transparent 42%),
+    radial-gradient(70% 90% at 50% 100%, color-mix(in oklab, var(--hf-color) 70%, #000), transparent),
+    color-mix(in oklab, var(--hf-color) 38%, #0b0b0d);
+}
+
+/* A bulb is on at once and goes out slowly. */
+.hf-tag::after {
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.12) 0 1px, transparent 1px 3px),
+    radial-gradient(65% 85% at 50% 55%, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.24)),
+    var(--hf-color);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45), 0 0 8px var(--hf-color), 0 0 16px color-mix(in oklab, var(--hf-color) 70%, transparent);
+  visibility: hidden; /* or it is drawn all the same */
+  opacity: 0;
+  transition: opacity 300ms ease, visibility 0s 300ms;
+}
+
+.hf-tag[aria-pressed='true']::after {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 90ms ease;
+}
+
+.hf-tag:hover:not([aria-pressed='true']) {
+  color: color-mix(in oklab, var(--hf-color) 14%, #fff);
+}
+
+/* Stays in while it burns. */
+.hf-tag[aria-pressed='true'] {
+  color: #121214;
+  transform: translateY(1px);
+  transition-duration: 90ms;
+}
+
+.hf-tag:active:active {
+  transform: translateY(1.5px) scale(0.975);
+}
+
+.hf-tag span {
+  overflow: hidden;
+  padding-block: 5px 6px; /* room for g and for the marks of Thai, which the ellipsis would cut */
+  text-overflow: ellipsis;
+}
+
+.hf-tag small {
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+/* A lamp to tick: `<input type="checkbox" class="hf-check" />`, or a radio. */
+.hf-check {
+  appearance: none;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--hf-well);
+  box-shadow: inset 0 1px 2px var(--hf-dusk), inset 0 0 0 1.5px var(--hf-ring);
+  cursor: pointer;
+  transition: background-color 90ms ease, box-shadow 90ms ease;
+}
+
+.hf-check:checked {
+  background: var(--hf-bead), var(--hf-tint);
+  box-shadow: 0 0 8px var(--hf-glow);
+}
+
+.hf-check:indeterminate {
+  background: linear-gradient(90deg, var(--hf-tint) 50%, var(--hf-well) 50%);
+}
+
+/* ---------- Setting a value ---------- */
+
+/*
+ * A knob in a ring of lights, for one value that matters. See knob() in hifi.js, which adds the lights.
+ * <div class="hf-knob"><div class="hf-dial" role="slider" tabindex="0" aria-label="…" aria-valuemin="0" aria-valuemax="10" aria-valuenow="4"></div></div>
+ */
+.hf-knob {
+  --hf-color: var(--hf-tint);
+  --hf-size: 200px;
+  position: relative;
+  width: var(--hf-size);
+  height: var(--hf-size);
+}
+
+.hf-tick {
+  position: absolute;
+  inset: calc(50% - var(--hf-size) * 0.022);
+  border-radius: 50%;
+  background: var(--hf-well);
+  box-shadow: inset 0 1px 1px var(--hf-dusk), 0 1px 0 var(--hf-hi);
+  transform: rotate(var(--hf-at)) translateY(calc(var(--hf-size) * -0.44));
+  transition: background-color 300ms ease, box-shadow 300ms ease;
+}
+
+.hf-tick.on {
+  background: color-mix(in oklab, var(--hf-color) 88%, #fff);
+  box-shadow: var(--hf-led), 0 0 8px var(--hf-color);
+  transition-duration: 90ms;
+}
+
+/* A turned piece of aluminum: the edge, the brushed face, and the hand. */
+.hf-dial {
+  position: absolute;
+  inset: 17%;
+  border-radius: 50%;
+  background: linear-gradient(var(--hf-top), var(--hf-low));
+  box-shadow: inset 0 1px 1px var(--hf-hi), 0 0 0 calc(var(--hf-size) * 0.04) var(--hf-well), 0 0 0 calc(var(--hf-size) * 0.04 + 1px) var(--hf-rim), 0 3px 3px var(--hf-dusk), 0 calc(var(--hf-size) * 0.1) 24px -4px light-dark(rgb(34 34 56 / 0.4), rgb(0 0 0 / 0.7));
+  cursor: grab;
+  touch-action: none;
+}
+
+.hf-dial:active {
+  cursor: grabbing;
+}
+
+.hf-dial:focus-visible {
+  outline-offset: calc(var(--hf-size) * 0.045);
+}
+
+.hf-dial::before {
+  content: '';
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background: var(--hf-metal);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.16), inset 0 1px 2px var(--hf-hi);
+}
+
+.hf-dial::after {
+  content: '';
+  position: absolute;
+  top: 12%;
+  left: calc(50% - 3%);
+  width: 6%;
+  height: 20%;
+  border-radius: 99px;
+  background: var(--hf-color);
+  box-shadow: var(--hf-led), 0 0 9px var(--hf-color);
+  transform: rotate(var(--hf-turn, -135deg));
+  transform-origin: 50% 190%; /* the middle of the dial */
+  transition: transform 110ms var(--hf-ease);
+}
+
+/* `<input type="range" class="hf-fader" style="--hf-at: 40%">`. Keep --hf-at the same as its value, for the lit part. */
+.hf-fader {
+  appearance: none;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.hf-fader::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--hf-tint) var(--hf-at, 50%), transparent 0) 0 0 / 100% 100%, var(--hf-well);
+  box-shadow: var(--hf-well-shadow);
+}
+
+.hf-fader::-moz-range-track {
+  height: 10px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--hf-tint) var(--hf-at, 50%), transparent 0), var(--hf-well);
+  box-shadow: var(--hf-well-shadow);
+}
+
+.hf-fader::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 28px;
+  margin-top: -9px;
+  border: 0;
+  border-radius: 7px;
+  background: linear-gradient(90deg, transparent calc(50% - 1px), var(--hf-ring) 0 calc(50% + 1px), transparent 0) center / 100% 14px no-repeat, var(--hf-sheen), light-dark(#fcfcfe, #6a6a73);
+  box-shadow: var(--hf-key);
+}
+
+.hf-fader::-moz-range-thumb {
+  width: 18px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: linear-gradient(90deg, transparent calc(50% - 1px), var(--hf-ring) 0 calc(50% + 1px), transparent 0) center / 100% 14px no-repeat, var(--hf-sheen), light-dark(#fcfcfe, #6a6a73);
+  box-shadow: var(--hf-key);
+}
+
+/* A place to type is a well. */
+.hf-field {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--hf-well);
+  box-shadow: var(--hf-well-shadow);
+}
+
+.hf-field::placeholder {
+  color: var(--hf-quiet);
+  opacity: 1;
+}
+
+.hf-field:focus-visible {
+  outline-offset: 0;
+}
+
+/* Something to choose from is a key, not a well. Also on a `select`. */
+.hf-choice {
+  appearance: none;
+  min-height: 36px;
+  padding: 6px 34px 6px 13px;
+  border: 0;
+  border-radius: 10px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%238a8a92' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.500 4.500L6 8l3.500-3.500'/%3E%3C/svg%3E") right 12px center / 12px no-repeat,
+    var(--hf-sheen),
+    var(--hf-tile);
+  box-shadow: var(--hf-key);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* ---------- Showing ---------- */
+
+/* Glass with lights behind it. Dark in both themes, and so is everything on it. For keys on it, put them in an element with `color-scheme: dark`. */
+.hf-screen {
+  --hf-ink: #f1f1f3;
+  --hf-quiet: #b2b2ba;
+  --hf-lamp: color-mix(in oklab, var(--hf-tint) 82%, #fff);
+  --hf-unlit: rgb(255 255 255 / 0.08);
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: var(--hf-screen) linear-gradient(rgb(255 255 255 / 0.07), transparent 46%);
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.65), inset 0 0 0 1px rgb(0 0 0 / 0.35), 0 1px 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.12));
+  color: var(--hf-ink);
+}
+
+/* A number of things waiting, inside a key. */
+.hf-key > .hf-screen {
+  margin: 0 -3px 0 -2px;
+  padding: 4px 5px;
+  border-radius: 7px;
+}
+
+/* Letters of dots, made by dots() in hifi.js. */
+.hf-dots {
+  display: block;
+  flex-shrink: 0;
+  color: var(--hf-ink);
+}
+
+.hf-screen .hf-dots {
+  color: var(--hf-lamp);
+}
+
+.hf-dots path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 8.2px;
+}
+
+/* So small that the dots have to touch to be bright. */
+.hf-dots.tight path {
+  stroke-width: 10px;
+}
+
+.hf-dots .off {
+  stroke: var(--hf-unlit);
+}
+
+/* A small light beside a word. Off: `.off`. */
+.hf-lamp {
+  --hf-color: var(--hf-tint);
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--hf-color);
+  box-shadow: var(--hf-led), 0 0 7px color-mix(in srgb, var(--hf-color) 65%, transparent);
+  transition: background-color 300ms ease, box-shadow 300ms ease;
+}
+
+.hf-lamp.off {
+  background: var(--hf-ring);
+  box-shadow: none;
+  opacity: 0.55;
+}
+
+/* Something needs a look. Orange means that and nothing else. */
+.hf-notice {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hf-alert-well) var(--hf-sheen);
+  box-shadow: var(--hf-key);
+  color: var(--hf-alert-text);
+  font-weight: 500;
+}
+
+.hf-notice .hf-lamp {
+  --hf-color: var(--hf-alert);
+}
+
+/*
+ * How much, how far: a row of lights. Give it role="meter" or "progressbar" with its values.
+ * <div class="hf-meter" role="meter" aria-label="Tank" aria-valuemin="0" aria-valuemax="12" aria-valuenow="8"><i class="on"></i>…</div>
+ */
+.hf-meter {
+  display: flex;
+  gap: 4px;
+}
+
+.hf-meter i {
+  flex: 1;
+  max-width: 6px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--hf-unlit);
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.hf-meter .on {
+  background: var(--hf-lamp);
+  box-shadow: 0 0 6px var(--hf-glow);
+}
+
+/*
+ * A chart of beads on a board with holes, one bead for each thing or each round amount.
+ * <div class="hf-beads" role="img" aria-label="…" style="--hf-rows: 7"><div title="Mon: 4"><i style="--hf-color: …"></i>…</div>…</div>
+ */
+.hf-beads {
+  --hf-pitch: 21px;
+  --hf-bead-size: 15px;
+  display: flex;
+  height: calc(var(--hf-rows, 7) * var(--hf-pitch));
+  width: fit-content;
+  background: radial-gradient(circle, light-dark(rgb(28 28 30 / 0.24), rgb(255 255 255 / 0.12)) 1.6px, transparent 2.2px) 0 0 / var(--hf-pitch) var(--hf-pitch);
+}
+
+.hf-beads > div {
+  display: flex;
+  flex-direction: column-reverse;
+  width: var(--hf-pitch);
+}
+
+.hf-beads i {
+  --hf-color: #74747e;
+  width: var(--hf-bead-size);
+  height: var(--hf-bead-size);
+  margin: calc((var(--hf-pitch) - var(--hf-bead-size)) / 2);
+  border-radius: 50%;
+  background: var(--hf-bead), var(--hf-color);
+}
+
+/* The same in a row of a list: too small for a shine. */
+.hf-beads.small {
+  --hf-pitch: 8px;
+  --hf-bead-size: 6px;
+}
+
+.hf-beads.small i {
+  background: var(--hf-color);
+}
+
+/* ---------- Over everything ---------- */
+
+.hf-dialog {
+  max-width: calc(100% - 38px);
+  max-height: calc(100% - 38px);
+  padding: 24px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--hf-card) var(--hf-sheet);
+  box-shadow: var(--hf-float);
+  color: var(--hf-ink);
+  transition: opacity 220ms var(--hf-ease), transform 220ms var(--hf-ease);
+}
+
+.hf-dialog::backdrop {
+  background: light-dark(rgb(34 34 56 / 0.34), rgb(0 0 0 / 0.5));
+  transition: opacity 220ms ease;
+}
+
+@starting-style {
+  .hf-dialog[open] {
+    opacity: 0.01; /* at 0 some browsers draw it only when it begins, and that costs the first frames */
+    transform: scale(0.96);
+  }
+
+  .hf-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Goes the way it came, a bit quicker. Close it with leave() in hifi.js. */
+.hf-dialog[data-leaving] {
+  opacity: 0;
+  transform: scale(0.96);
+  transition-duration: 200ms;
+}
+
+.hf-dialog[data-leaving]::backdrop {
+  opacity: 0;
+}
+
+/* A short message. toast() in hifi.js makes it, and changes what is on the same plate for the next one. */
+.hf-toasts {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+}
+
+.hf-toast {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: min(420px, calc(100vw - 40px));
+  padding: 9px 18px 9px 10px;
+  font-weight: 500;
+}
+
+/* The plate is by itself, so it can grow while the words keep their shape. */
+.hf-toast > .plate {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 32px;
+  background: var(--hf-card) var(--hf-sheen);
+  box-shadow: var(--hf-float);
+}
+
+/* A sign in a ring of dots, which count down until it goes. */
+.hf-seal {
+  --hf-color: light-dark(#1fa37a, #34c795);
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--hf-ink) 15px, transparent 15.5px);
+  color: var(--hf-on-ink);
+}
+
+.hf-seal.bad {
+  --hf-color: var(--hf-alert);
+  background: radial-gradient(circle, var(--hf-alert) 15px, transparent 15.5px);
+  color: #1c1c1e;
+}
+
+.hf-seal svg {
+  grid-area: 1 / 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+/* Dashes without a length and with round ends are dots. */
+.hf-seal .ring {
+  width: 46px;
+  height: 46px;
+  color: var(--hf-color);
+  transform: rotate(-90deg);
+}
+
+.hf-seal .ring .dots {
+  stroke-width: 2.8;
+  stroke-dasharray: 0 2;
+}
+
+.hf-seal .ring .left {
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-linecap: butt;
+  stroke-dasharray: 48;
+  animation: hf-run-out linear forwards;
+}
+
+@keyframes hf-run-out {
+  to {
+    stroke-dashoffset: 48;
+  }
+}
+
+/* What an icon or a point says. */
+.hf-bubble {
+  padding: 8px 13px;
+  border-radius: 12px;
+  background: var(--hf-ink) var(--hf-gloss);
+  box-shadow: var(--hf-inked), 0 14px 26px -8px var(--hf-dusk);
+  color: var(--hf-on-ink);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* ---------- A pill that runs along a line of dots ---------- */
+
+.hf-scroll {
+  overflow: hidden auto;
+}
+
+.hf-scroll::-webkit-scrollbar {
+  width: 14px;
+}
+
+.hf-scroll::-webkit-scrollbar-track {
+  margin: 10px;
+  background: radial-gradient(circle, var(--hf-ring) 1px, transparent 1.6px) center top / 8px 8px repeat-y;
+}
+
+.hf-scroll::-webkit-scrollbar-thumb {
+  min-height: 44px;
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background: light-dark(#8a8a92, #5d5d65) padding-box;
+}
+
+/* ---------- Less motion: things change, without a way in between ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .hf *,
+  .hf *::before,
+  .hf *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .hf :is(.hf-button, .hf-key, .hf-tag):active {
+    transform: none;
+  }
+}
