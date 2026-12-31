@@ -25,6 +25,8 @@ const color = (hue, light = 0.62) => `oklch(${light} 0.17 ${hue})`
 - Text on a paper or a folder in such a color: white, on the color mixed with 16 to 40% black.
 - Six or seven are plenty. After that, they repeat, and names tell things apart.
 
+A big face in a strong color, such as an oven that has a problem, gets `--hf-coat` over its color. `--hf-gloss` is for the inked key and washes a color out in the dark theme.
+
 Colors that say something come from here: orange for "look at this" (`--hf-alert`), green only for the seal of a message that went well. Added and removed, up and down: a sign (+, −, an arrow) first, the color second.
 
 ## Light and dark are two materials

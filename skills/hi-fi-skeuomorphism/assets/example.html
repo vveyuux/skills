@@ -138,6 +138,11 @@
         border-radius: inherit;
       }
 
+      /* Only the words go in. With a transform on the button itself, the place to press would change under the finger. */
+      .pick:active > * {
+        transform: translateY(1px);
+      }
+
       .pick strong {
         font-size: 15px;
         font-weight: 500;
@@ -327,7 +332,7 @@
     </dialog>
 
     <script type="module">
-      import { dots, flip, knob, leave, show, toast } from './hifi.js'
+      import { dots, flip, knob, leave, show, theme, toast } from './hifi.js'
 
       const $ = (id) => document.getElementById(id)
       // Hue and tone in OKLCH, so all groups are equally bright.
@@ -351,7 +356,7 @@
         chosen.liters = liters
         count($('liters'), liters, 24)
         chosen.row.querySelector('.pick span').textContent = says(chosen)
-      })
+      }, { says: (liters) => `${liters} liters` })
       const says = (zone) => `${zone.group} · ${zone.liters} liters`
 
       function choose(zone) {
@@ -425,7 +430,7 @@
 
       $('places').firstChild.ariaPressed = 'true'
 
-      for (const it of document.getElementsByName('theme')) it.onchange = () => (document.documentElement.dataset.theme = it.value)
+      for (const it of document.getElementsByName('theme')) it.onchange = () => theme(it.value)
       $('water').onclick = () => toast(`${chosen.name} get ${chosen.liters} liters now`, { act: { label: 'Stop', run: () => toast('Stopped') } })
       $('stuck').onclick = () => toast('The valve of Sedum does not close', { kind: 'bad' })
       $('add').onclick = () => show($('dialog'))

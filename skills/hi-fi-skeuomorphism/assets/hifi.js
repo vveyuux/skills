@@ -24,7 +24,7 @@ const glyphs = {
   9: [14, 17, 17, 15, 1, 2, 12], '.': [0, 0, 0, 0, 0, 0, 4], ',': [0, 0, 0, 0, 4, 4, 8], ':': [0, 0, 4, 0, 4, 0, 0],
   '/': [0, 1, 2, 4, 8, 16, 0], '-': [0, 0, 0, 14, 0, 0, 0], '+': [0, 4, 4, 31, 4, 4, 0], '%': [24, 25, 2, 4, 8, 19, 3],
   '!': [4, 4, 4, 4, 4, 0, 4], '?': [14, 17, 1, 2, 4, 0, 4], '&': [12, 18, 20, 8, 21, 18, 13], "'": [4, 4, 8, 0, 0, 0, 0],
-  '#': [10, 10, 31, 10, 31, 10, 10], '°': [12, 18, 18, 12, 0, 0, 0], ' ': [0, 0, 0, 0, 0, 0, 0],
+  '#': [10, 10, 31, 10, 31, 10, 10], '°': [12, 18, 18, 12, 0, 0, 0], '×': [0, 17, 10, 4, 10, 17, 0], $: [4, 15, 20, 14, 5, 30, 4], ' ': [0, 0, 0, 0, 0, 0, 0],
 }
 
 /**
@@ -79,19 +79,22 @@ export function dots(text, { size = 21, unlit = false, shine = false, label = St
 /* ---------- Knob ---------- */
 
 /**
- * Brings a .hf-knob to life: drag around it, scroll, or use the arrows. Its values come from the aria attributes of the dial.
- * `onchange(value)` runs for every step. Returns a function that sets the value from outside.
+ * Brings a .hf-knob to life: drag around it, use the arrows, or the wheel once it has the focus, so it never takes a scroll of the page.
+ * Its values come from the aria attributes of the dial. `onchange(value)` runs for every step, and `says(value)` is what a screen reader says.
+ * Returns a function that sets the value from outside. `knob(root, set, { step: 5, says: (it) => `${it} degrees` })`
  */
-export function knob(root, onchange = () => {}) {
+export function knob(root, onchange = () => {}, { step = 1, says } = {}) {
   const SWEEP = 270 // degrees, with the gap at the bottom
   const dial = root.querySelector('[role="slider"]')
   const [min, max] = [Number(dial.ariaValueMin), Number(dial.ariaValueMax)]
-  const steps = max - min
-  const turn = (value) => ((value - min) / steps - 0.5) * SWEEP
-  const ticks = Array.from({ length: steps + 1 }, (_, i) => {
+  const turn = (value) => ((value - min) / (max - min) - 0.5) * SWEEP
+  const steps = Math.round((max - min) / step)
+  const gaps = steps > 15 ? 14 : steps // more lights than that are only noise
+  const at = (i) => min + ((max - min) * i) / gaps
+  const ticks = Array.from({ length: gaps + 1 }, (_, i) => {
     const tick = document.createElement('i')
     tick.className = 'hf-tick'
-    tick.style.setProperty('--hf-at', `${turn(min + i)}deg`)
+    tick.style.setProperty('--hf-at', `${turn(at(i))}deg`)
     root.prepend(tick)
     return tick
   })
@@ -99,10 +102,11 @@ export function knob(root, onchange = () => {}) {
 
   // One value turns the hand and lights the ring, so they can't drift apart.
   function show(value) {
-    now = Math.min(max, Math.max(min, Math.round(value)))
+    now = Math.min(max, Math.max(min, min + Math.round((value - min) / step) * step))
     dial.ariaValueNow = String(now)
+    if (says) dial.ariaValueText = says(now)
     dial.style.setProperty('--hf-turn', `${turn(now)}deg`)
-    ticks.forEach((tick, i) => tick.classList.toggle('on', min + i <= now))
+    ticks.forEach((tick, i) => tick.classList.toggle('on', !!now && at(i) <= now)) // nothing burns at 0
   }
   function set(value) {
     const was = now
@@ -119,22 +123,23 @@ export function knob(root, onchange = () => {}) {
     if (!dial.hasPointerCapture(e.pointerId)) return
     const box = dial.getBoundingClientRect()
     const degrees = (Math.atan2(e.clientX - box.left - box.width / 2, box.top + box.height / 2 - e.clientY) * 180) / Math.PI
-    if (Math.abs(degrees) < 155) set(min + (degrees / SWEEP + 0.5) * steps) // the gap belongs to neither end
+    if (Math.abs(degrees) < 155) set(min + (degrees / SWEEP + 0.5) * (max - min)) // the gap belongs to neither end
   })
   let rolled = 0
   dial.addEventListener(
     'wheel',
     (e) => {
+      if (document.activeElement !== dial) return
       e.preventDefault()
       rolled += e.deltaY
       if (Math.abs(rolled) < 30) return
-      set(now - Math.sign(rolled))
+      set(now - Math.sign(rolled) * step)
       rolled = 0
     },
     { passive: false },
   )
   dial.addEventListener('keydown', (e) => {
-    const next = { ArrowUp: now + 1, ArrowRight: now + 1, ArrowDown: now - 1, ArrowLeft: now - 1, PageUp: now + 3, PageDown: now - 3, Home: min, End: max }[e.key]
+    const next = { ArrowUp: now + step, ArrowRight: now + step, ArrowDown: now - step, ArrowLeft: now - step, PageUp: now + 3 * step, PageDown: now - 3 * step, Home: min, End: max }[e.key]
     if (next === undefined) return
     e.preventDefault()
     set(next)
@@ -158,6 +163,16 @@ export function flip(list, change) {
     if (!from) row.animate([{ opacity: 0, transform: 'translateY(12px)' }, {}], { id: 'flip', duration: 260, delay: 90, easing: EASE, fill: 'backwards' })
     else if (from.left !== to.left || from.top !== to.top) row.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, {}], { id: 'flip', duration: 300, easing: GLIDE })
   }
+}
+
+/* ---------- Theme ---------- */
+
+/** 'light', 'dark', or '' for that of the system. All of it changes in one frame, not each part at its own speed. */
+export function theme(name) {
+  const root = document.documentElement
+  root.dataset.still = ''
+  root.dataset.theme = name
+  requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.still))
 }
 
 /* ---------- Windows ---------- */

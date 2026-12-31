@@ -33,6 +33,8 @@ A small overshoot is fine for something light that appears (a lamp, a seal). Nev
 
 **One plate for messages.** Three messages in a row are one plate that changes its words and its size, not a pile.
 
+**A new theme comes in as one picture.** `theme('dark')` in `hifi.js` changes all of it in one frame. Without it, every part fades at its own speed for 300ms.
+
 ## Dragging
 
 Wherever there is an order, people can drag to change it.
@@ -59,7 +61,7 @@ Things change without a way in between. A lamp still goes on, and a window is th
 
 ## Sound
 
-Optional, and off until somebody turns it on, with a volume in the settings. `assets/sound.js` has the keys of an amplifier: `play.press()`, `play.tap()`, `play.tick(step)`, `play.flip(on)`, `play.slide()`. Set `sound.volume` (0 to 10).
+Optional, and off until somebody turns it on, with a volume in the settings. Only a sound that people asked for, such as the bell of a timer, is on from the start. `assets/sound.js` has the keys of an amplifier: `play.press()`, `play.tap()`, `play.tick(step)`, `play.flip(on)`, `play.slide()`. Set `sound.volume` (0 to 10).
 
 - A sound belongs to what the hand did, in the same frame. Nothing makes a sound by itself, except when something long is done or went wrong.
 - What you hear most is the quietest.

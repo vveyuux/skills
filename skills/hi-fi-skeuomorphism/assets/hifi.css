@@ -64,6 +64,7 @@
   --hf-sheen: linear-gradient(light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.1)), transparent 60%, light-dark(rgb(34 34 56 / 0.06), rgb(0 0 0 / 0.16)));
   --hf-sheet: linear-gradient(light-dark(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.05)), transparent 180px);
   --hf-gloss: linear-gradient(light-dark(rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.7)), transparent 55%, light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.16)));
+  --hf-coat: linear-gradient(rgb(255 255 255 / 0.26), transparent 55%, rgb(0 0 0 / 0.2)); /* on a face in a strong color, in both themes */
   /* Goes before a color: `background: var(--hf-bead), var(--color)` */
   --hf-bead: radial-gradient(circle at 36% 24%, rgb(255 255 255 / 0.7), transparent 44%), linear-gradient(transparent 45%, rgb(0 0 0 / 0.24));
   --hf-metal: conic-gradient(from 20deg, var(--hf-mid), var(--hf-top) 12%, var(--hf-mid) 25%, var(--hf-low) 38%, var(--hf-mid) 50%, var(--hf-top) 62%, var(--hf-mid) 75%, var(--hf-low) 88%, var(--hf-mid));
@@ -95,7 +96,7 @@
 
 /* ---------- The desk: what everything stands on ---------- */
 
-.hf {
+:where(.hf) {
   margin: 0;
   background:
     radial-gradient(50% 45% at 80% 78%, var(--hf-glow), transparent),
@@ -108,6 +109,7 @@
 }
 
 /* :where() counts for nothing, so any class below, or of yours, wins over these. */
+:where(.hf),
 :where(.hf) *,
 :where(.hf) *::before,
 :where(.hf) *::after {
@@ -222,19 +224,19 @@
   stroke-width: 1.6;
 }
 
-:is(.hf-button, .hf-key):hover:enabled {
+:is(.hf-button, .hf-key):hover:not(:disabled) {
   background-color: var(--hf-tile-hover);
 }
 
 /* Goes in as far as it stood out. */
-:is(.hf-button, .hf-key):active:enabled {
+:is(.hf-button, .hf-key):active:not(:disabled) {
   box-shadow: var(--hf-pressed);
   transform: translateY(1px) scale(0.985);
 }
 
 /* Stays down: the view you are in, or while it works. A light comes on behind its icon. */
-.hf-key:is([aria-pressed='true'], [aria-current]:not([aria-current='false']), [aria-expanded='true'], [aria-busy='true']),
-.hf-key:is([aria-pressed='true'], [aria-current]:not([aria-current='false'])):hover:enabled {
+.hf-key:is([aria-pressed='true'], [aria-current]:not([aria-current='false']), [aria-expanded='true'], [aria-busy='true'], :has(> input:checked)),
+.hf-key:is([aria-pressed='true'], [aria-current]:not([aria-current='false']), :has(> input:checked)):hover:not(:disabled) {
   background: var(--hf-well);
   box-shadow: var(--hf-pressed);
   color: var(--hf-lamp);
@@ -245,6 +247,22 @@
   cursor: default;
 }
 
+/* A radio button or a checkbox that looks like a key: `<label class="hf-key"><input type="radio" name="…" />Green</label>` */
+.hf-key > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.hf-key:has(> :focus-visible) {
+  outline: 2px solid var(--hf-lamp);
+  outline-offset: 2px;
+}
+
 /* What to do next. One in a place. */
 .hf-main {
   background: var(--hf-ink) var(--hf-gloss);
@@ -252,22 +270,22 @@
   color: var(--hf-on-ink);
 }
 
-.hf-main:hover:enabled {
+.hf-main:hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--hf-ink) 85%, var(--hf-card));
 }
 
-.hf-main:active:enabled {
+.hf-main:active:not(:disabled) {
   box-shadow: inset 0 3px 6px rgb(0 0 0 / 0.4), 0 1px 0 var(--hf-hi);
 }
 
 /* What takes something away for good. */
 .hf-danger {
-  background: var(--hf-alert) var(--hf-gloss);
+  background: var(--hf-alert) var(--hf-coat);
   box-shadow: var(--hf-inked);
   color: #1c1c1e;
 }
 
-.hf-danger:hover:enabled {
+.hf-danger:hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--hf-alert) 86%, #fff);
 }
 
@@ -367,6 +385,11 @@
   box-shadow: var(--hf-led), 0 0 7px var(--hf-tint);
 }
 
+/* The cap goes in while you hold it. */
+.hf-toggle:active::before {
+  box-shadow: inset 0 1px 3px var(--hf-dusk), 0 0 0 1px var(--hf-rim);
+}
+
 /* In the rows of a list. Its well stays gray and only the light in the cap burns: a column of full ones shouts. */
 .hf-toggle.small {
   width: 46px;
@@ -447,6 +470,10 @@
 
 .hf-segments label:hover {
   color: var(--hf-ink);
+}
+
+.hf-segments label:not(:has(:checked)):active > * {
+  transform: translateY(1px);
 }
 
 .hf-segments label:has(:checked) {
@@ -820,6 +847,15 @@
   font-weight: 500;
 }
 
+button.hf-notice {
+  cursor: pointer;
+}
+
+button.hf-notice:active {
+  box-shadow: var(--hf-pressed);
+  transform: translateY(1px);
+}
+
 .hf-notice .hf-lamp {
   --hf-color: var(--hf-alert);
 }
@@ -1041,6 +1077,40 @@
   border: 4px solid transparent;
   border-radius: 999px;
   background: light-dark(#8a8a92, #5d5d65) padding-box;
+}
+
+/* ---------- A finger needs more room than a pointer ---------- */
+
+@media (pointer: coarse) {
+  .hf-key {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .hf-button {
+    min-height: 44px;
+    padding-inline: 18px;
+  }
+
+  .hf-segments label {
+    min-height: 38px;
+  }
+
+  .hf-tag {
+    height: 42px;
+  }
+
+  .hf-check {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Another theme comes in as one picture, see theme() in hifi.js. */
+:root[data-still] *,
+:root[data-still] *::before,
+:root[data-still] *::after {
+  transition: none !important;
 }
 
 /* ---------- Less motion: things change, without a way in between ---------- */

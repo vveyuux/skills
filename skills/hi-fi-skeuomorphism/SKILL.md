@@ -60,9 +60,10 @@ Go through what the screen has to do, and pick for each what it would be on a de
 | know how far or how full | row of lights `.hf-meter` | |
 | see amounts over time | beads `.hf-beads` | One bead is one thing, or a round amount you name |
 | tell items apart | the first letter in dots, in the color of the item | |
-| know that something is wrong | `.hf-notice` with an orange lamp and words | Only for this |
+| know what state a thing is in | a lamp and a word: `.hf-lamp` | Ready, heating, off. The word changes, not only the color |
+| know that something is wrong | `.hf-notice` with an orange lamp and words | Only for this. The thing itself may turn orange too |
 
-**One object of your own.** A product in this style has one thing that people remember, taken from what the product is about. A tool for accounts has folders with papers in them. A podcast app may have a tape that turns while it plays, a budget a row of glass jars. It has to do something real: open to show what is in it, move with the value, change with the state. Make it from the same materials as everything else, with `references/objects.md`. One in a view. If nothing fits, a good knob or a chart of beads is enough, and better than a decoration.
+**One object of your own.** A product in this style has one thing that people remember, taken from what the product is about. A tool for accounts has folders with papers in them. A podcast app may draw speech as a strip of dots that gets shorter the faster you play it, a budget has a row of glass jars, a tea timer a stand that lowers the bag into the cup. It has to do something real: open to show what is in it, move with the value, change with the state. Make it from the same materials as everything else, with `references/objects.md`. One in a view. If nothing fits, a good knob or a chart of beads is enough, and better than a decoration.
 
 ## Put it together
 
@@ -104,7 +105,7 @@ Read `references/motion.md` before you build lists that change, drag and drop, w
 
 1. **Look first.** Open the two example pictures. In an existing project, look at its tokens, components and font, and keep its framework and conventions.
 2. **List what the screen does,** then name the thing for each, the one inked key, the tint, and your one object. Write this down in a few lines before any code. If the user's request leaves the content open, choose real content from their world, never lorem ipsum or invented metrics.
-3. **Bring the materials.** Copy `assets/hifi.css` into the project, and `assets/hifi.js` if you need dots, the knob, gliding rows, windows or messages. Copy them with a command, and don't retype them. If the result has to be one file, put their content in with a script. `assets/sound.js` is optional.
+3. **Bring the materials.** Copy `assets/hifi.css` into the project, and `assets/hifi.js` if you need dots, the knob, gliding rows, windows or messages. Copy them with a command, and don't retype them. `assets/sound.js` is optional. If the result has to be one file, build it with separate files and run `python3 scripts/one-file.py src/index.html index.html` at the end. The font comes from Google Fonts by a link, and `system-ui` steps in without a network. Only embed it when the user needs the page offline.
 4. **Build the layout with your own CSS, and the look with the tokens.** Need a part that isn't there? Mix it from the tokens: a surface, `--hf-sheen`, and one shadow (`--hf-key`, `--hf-pressed`, `--hf-well-shadow`, `--hf-plate`). New shadows by hand are how the light starts to come from two sides.
 5. **State goes in ARIA** (`aria-pressed`, `aria-checked`, `aria-current`, `aria-valuenow`), and the CSS reads it from there. Then the lamp and the screen reader can't disagree.
 6. **Look at it.** Take pictures in light and dark, wide and narrow, and compare them with the examples. Then go through the list below.

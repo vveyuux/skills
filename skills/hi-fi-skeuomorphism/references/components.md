@@ -80,6 +80,8 @@ In a settings window the name is on the left with one line of explanation under 
 
 This is the strongest part of the style, so give it work that fits: things the user turns on to see something. Not for a status they can't change (use a lamp and a word), and not for the main menu. Without `--hf-color` the glass is clear, which is right for "all" or "none". The frame is dark in the light theme too.
 
+**Keys to choose from**, when each choice has an icon or a letter: `<label class="hf-key"><input type="radio" name="tea" />Green</label>`. The chosen one stays down.
+
 **Check**, a lamp to tick: `<input type="checkbox" class="hf-check" />`, or a radio.
 
 **Choice**, one of many: `<select class="hf-choice">`, or a button with that class that opens your own list. It is a key, as you press it.
@@ -110,13 +112,14 @@ This is the strongest part of the style, so give it work that fits: things the u
 
 ```js
 import { dots, knob } from './hifi.js'
-const set = knob(document.getElementById('water'), (value) => liters.replaceChildren(dots(value, { size: 24, unlit: true })))
+const show = (value) => liters.replaceChildren(dots(value, { size: 24, unlit: true }))
+const set = knob(document.getElementById('water'), show, { step: 1, says: (value) => `${value} liters` })
 ```
 
-- 5 to 15 steps. With more, a hand can't find the one it wants and the ring turns to noise. Then use a fader and a field.
+- 5 to 15 steps are best. With more, such as 140 to 280 degrees by 5, the ring keeps 15 lights and you put a − and a + key beside the display for the last bit. For hundreds of values use a fader and a field.
 - `--hf-size` sets its size, from 70px to 240px. `--hf-color` its light.
 - Put what it is worth beside it, on a display or in words. A knob without a number is a guess.
-- Dragging, the wheel and the arrow keys all work.
+- Dragging and the arrow keys work, and the wheel once the knob has the focus.
 
 **Fader**: `<input type="range" class="hf-fader" style="--hf-at: 40%" oninput="…">`. Keep `--hf-at` the same as its value.
 
@@ -170,7 +173,7 @@ total.replaceChildren(dots('318', { size: 84, shine: true })) // one big number,
 
 When people can make many of something (tags, zones, accounts), give them one good window for all of it: make, rename, color, put in order by dragging, delete with a way back. A tiny form that unfolds in a list isn't enough.
 
-**Message**: `toast('Added')`, `toast('No water', { kind: 'bad' })`, `toast('Deleted Ferns', { act: { label: 'Undo', run } })`. There is one plate. The next message changes the words on it, and it grows or shrinks to fit. The ring of dots counts down. Whatever can't be asked for again gets an Undo here instead of an "Are you sure?" before.
+**Message**: `toast('Added')`, `toast('No water', { kind: 'bad' })`, `toast('Deleted Ferns', { act: { label: 'Undo', run } })`. There is one plate. The next message changes the words on it, and it grows or shrinks to fit. The ring of dots counts down. It comes up at the bottom right. If your main key is there, move `.hf-toasts`. Whatever can't be asked for again gets an Undo here instead of an "Are you sure?" before.
 
 **Bubble**: `.hf-bubble`, inked, for the numbers of a point in a chart.
 
