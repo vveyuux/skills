@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+# Results of test runs
+*-workspace/
+**/evals/results/
