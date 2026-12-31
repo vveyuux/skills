@@ -98,3 +98,7 @@ Every skill stands by itself, so people install only what they want. To add one:
 2. Add it to `plugins` in `.claude-plugin/marketplace.json`, with `"source": "./skills/<name>"`. It needs no `plugin.json`.
 3. Add a line to the table above.
 4. Check it: `claude plugin validate .`
+
+## License
+
+[MIT](LICENSE). Use the skills, their styles and their examples in anything you make.

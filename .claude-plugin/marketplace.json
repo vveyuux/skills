@@ -11,6 +11,7 @@
       "name": "hi-fi-skeuomorphism",
       "source": "./skills/hi-fi-skeuomorphism",
       "description": "Interfaces that look and feel like a well-made piece of hi-fi gear: real keys, glass lamps and dot-matrix displays, with the calm and motion of a modern app.",
+      "license": "MIT",
       "category": "design",
       "keywords": ["design", "ui", "skeuomorphism", "tactile", "css"]
     }

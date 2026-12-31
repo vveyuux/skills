@@ -1,6 +1,7 @@
 ---
 name: hi-fi-skeuomorphism
 description: 'Design and build interfaces that look and feel like a well-made piece of hi-fi gear: real keys that go in when pressed, glass lamp buttons, dot-matrix displays, knobs, wells and beads on a quiet gray body, with the calm motion of a modern app, in light and dark. It is a material and not a layout: it fits a phone screen, a website, a board, an editor or a dashboard. Use it whenever someone wants a UI that is skeuomorphic, tactile, physical, satisfying to press, hardware-like, or inspired by audio gear, synths, Braun, Teenage Engineering or LED displays, and when an app looks flat or generic and should feel like a real object. Also use it to add screens or components to a product that already has this style, or to review one. For apps and websites in any stack (HTML/CSS, React, Vue, Svelte, Tailwind). Comes with CSS tokens, components, motion helpers and five examples with different layouts.'
+license: MIT
 metadata:
   author: vveyuux
   version: "0.2.0"
