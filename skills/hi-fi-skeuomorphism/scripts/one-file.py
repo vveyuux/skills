@@ -26,7 +26,7 @@ def one_file(page: Path) -> str:
         names = re.findall(r'^export (?:async )?(?:function|const|let|class) (\w+)', code, re.M)
         code = re.sub(r'^export ', '', code, flags=re.M).replace('</script', '<\\/script')
         wanted = match[1].replace(' as ', ': ')
-        return f'const {wanted} = (() => {{\n{code}\nreturn {{ {", ".join(names)} }}\n}})()'
+        return f'const {wanted} = (() => {{\n{code}\nreturn {{ {", ".join(names)} }}\n}})();'
 
     html = page.read_text(encoding='utf-8')
     html = re.sub(r'<link\b[^>]*>', style, html)

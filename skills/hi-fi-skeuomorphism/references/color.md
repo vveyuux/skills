@@ -8,7 +8,9 @@
 
 Tints that work, with their amount: amber `#f0803f` 0%, blue `#2f7bff` 8%, green `#1fa565` 8%, violet `#9a5cff` 8%, pink `#ff5c9d` 8%, gray `#8a8a92` 0%.
 
-For text use `--hf-lamp`, not the tint itself: it is darker in light and lighter in dark. In light it has 3.4 : 1 on a well, which is enough for icons, dots and large text, not for a sentence.
+For icons and large text use `--hf-lamp`, not the tint itself: in light it is the tint at a fixed darkness, also for yellow or lime, and in dark it is a bit lighter. In light it has 3.3 to 4 : 1 on a well, which is enough for icons, dots and large text, not for a word in a key or a sentence. Those stay in `--hf-ink`.
+
+The desk has a pool of the tint in one corner, `--hf-glow`. In light it is 11%, as more of a blue or a pink looks like a stain on white. Raise it only for a warm tint.
 
 ## The colors of the user's things
 
@@ -41,6 +43,8 @@ They aren't the same design inverted. In the light theme the body is white lacqu
 | Displays and frames of lamps | dark, the strongest thing around, so few and small | melt into the body |
 | Glow | small, on white it looks like a stain | carries far |
 | Desk | a pool of white light behind charts, so beads stand out | a faint warm glow of the tint in one corner |
+
+**Paper** is the one thing that keeps its color. White paper in the dark theme is a light gray such as `#d9d9de` with dark text, so set `color-scheme: light` on it, or everything on it turns white. Colored paper is the same in both: dark enough for white text.
 
 Design both at the same time. When something works only in dark, the edge is missing. When it works only in light, it leaned on a shadow.
 

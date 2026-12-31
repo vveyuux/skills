@@ -70,7 +70,7 @@ Upright: `style="flex-direction: column"`. Three to seven keys. The current one 
 <button class="hf-toggle" role="switch" aria-checked="true" aria-label="Water by itself"></button>
 ```
 
-In a settings window the name is on the left with one line of explanation under it, and the toggle on the right. In the rows of a list use `hf-toggle small`: its well stays gray and only the lamp in the cap burns.
+In a settings window the name is on the left with one line of explanation under it, and the toggle on the right. In the rows of a list use `hf-toggle small`: its well stays gray and only the lamp in the cap burns. On a touch screen that one is 34px high, so let a press anywhere in the row work too.
 
 **Lamp button**, for filters, tags and modes. Several can be on:
 
@@ -80,7 +80,7 @@ In a settings window the name is on the left with one line of explanation under 
 
 This is the strongest part of the style, so give it work that fits: things the user turns on to see something. Not for a status they can't change (use a lamp and a word), and not for the main menu. Without `--hf-color` the glass is clear, which is right for "all" or "none". The frame is dark in the light theme too.
 
-**Keys to choose from**, when each choice has an icon or a letter: `<label class="hf-key"><input type="radio" name="tea" />Green</label>`. The chosen one stays down.
+**Keys to choose from**, when each choice has an icon or a letter: `<label class="hf-key"><input type="radio" name="tea" />Green</label>`. The chosen one stays down, its icon is lit, and a small lamp burns at its lower edge. The word stays in ink.
 
 **Check**, a lamp to tick: `<input type="checkbox" class="hf-check" />`, or a radio.
 
@@ -124,6 +124,7 @@ const set = knob(document.getElementById('water'), show, { step: 1, says: (value
 **Fader**: `<input type="range" class="hf-fader" style="--hf-at: 40%" oninput="…">`. Keep `--hf-at` the same as its value.
 
 - With 0 in the middle, light only the part between 0 and the cap: `--hf-from` is the lower of the two ends and `--hf-at` the higher one.
+- The middle of the cap stops 9px before each end. Give a scale of numbers below it `padding-inline: 9px`, or it is off at both ends.
 - `hf-fader tall` stands upright, as on a mixing desk: for a few levels that people compare. `--hf-size` is its height. Give it `aria-orientation="vertical"`.
 
 **Field**: `<input class="hf-field">`. The name is above it, not only a placeholder inside it. A search field in a header is a pill (`border-radius: 999px`). Something wrong is said in words below it in `--hf-alert-text`, and the field keeps its place.
@@ -139,7 +140,7 @@ total.replaceChildren(dots('318', { size: 84, shine: true })) // one big number,
 ```
 
 - Sizes: 14 to 15px in a small display, 20px for a title, 24px beside a knob, 34 to 42px for the letter of a row, 70 to 100px for the big number.
-- Counts have two digits (`06`), so the display keeps its width.
+- Counts have two digits (`06`), or as many as they can get, so the display keeps its width.
 - Signs that aren't in the table come out as normal text. That is right for Thai or Japanese: no dots is better than broken dots.
 - A new value is on at once. Dots don't slide or roll.
 
@@ -162,7 +163,8 @@ total.replaceChildren(dots('318', { size: 84, shine: true })) // one big number,
 - Colors are the user's groups, in the same order in every column, with a legend of lamps and numbers below.
 - `small` in a row: 8 to 14 columns and 3 to 4 rows.
 - For exact values, trends of hundreds of points or comparing lines, draw a normal chart on a `.hf-screen`: thin lit lines on dark glass. Beads are for "how much, roughly, and when".
-- Above some 400 beads draw them on a canvas, with one bead per color made once and stamped.
+- Set `--hf-color` on a bead, on a column, or on the whole chart.
+- Above some 400 beads draw them on a canvas: `const it = pen(canvas)`, then `it.drawImage(stamp(color), x, y, 15, 15)`. `stamp(color, true)` is a light with its glow, for displays.
 
 ## Over everything
 
@@ -176,7 +178,7 @@ total.replaceChildren(dots('318', { size: 84, shine: true })) // one big number,
 
 When people can make many of something (tags, zones, accounts), give them one good window for all of it: make, rename, color, put in order by dragging, delete with a way back. A tiny form that unfolds in a list isn't enough.
 
-**Message**: `toast('Added')`, `toast('No water', { kind: 'bad' })`, `toast('Deleted Ferns', { act: { label: 'Undo', run } })`. There is one plate. The next message changes the words on it, and it grows or shrinks to fit. The ring of dots counts down. It comes up at the bottom right. If your main key is there, move `.hf-toasts`. Whatever can't be asked for again gets an Undo here instead of an "Are you sure?" before.
+**Message**: `toast('Added')`, `toast('No water', { kind: 'bad' })`, `toast('Deleted Ferns', { act: { label: 'Undo', run } })`. There is one plate. The next message changes the words on it, and it grows or shrinks to fit. The ring of dots counts down. It comes up at the bottom right. If your main key is there, move `.hf-toasts`, also to the left: the plate stands still at the side it is on. Whatever can't be asked for again gets an Undo here instead of an "Are you sure?" before.
 
 **Bubble**: `.hf-bubble`, inked, for the numbers of a point in a chart.
 

@@ -8,7 +8,7 @@ Skills for AI agents that build things. Each one is a folder with a `SKILL.md`, 
 
 ## Hi-Fi Skeuomorphism
 
-![Five products in this style, each with its own layout: a photo editor, a phone app with upright faders and a moon of lights, a board with repair tags, the website of a ferry, and a garden app with a list and a knob](skills/hi-fi-skeuomorphism/assets/examples.webp)
+![Five products in this style, each with its own layout: an editor for bead patterns, a phone with a night of lights over five faders, the website of a ferry with a map of dots, a board with bikes, and a garden app with a list and a knob](skills/hi-fi-skeuomorphism/assets/examples.webp)
 
 It teaches the taste first: what to turn into a real thing and what not, when a light may be on, how much color is too much, and how things move. Then it gives the agent the material: CSS tokens for light and dark, parts such as keys, lamp buttons, knobs and displays, and a few helpers for motion and sound. No dependencies, and it works with any framework.
 
@@ -18,32 +18,32 @@ It is a material, not a template: your agent finds the layout that fits your pro
 
 All of these come with the skill, as working pages in [`assets/examples`](skills/hi-fi-skeuomorphism/assets/examples).
 
-**A phone in one hand.** Sounds to sleep to. The moon wanes until they stop.
+**A phone in one hand.** Sounds to sleep to. The display draws what you hear: louder rain has more drops, and the moon wanes until it is quiet.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="skills/hi-fi-skeuomorphism/assets/examples/phone-dark.webp" />
-  <img src="skills/hi-fi-skeuomorphism/assets/examples/phone-light.webp" alt="A round display with a moon of lights over a deck with five upright faders and a play key" width="300" />
+  <img src="skills/hi-fi-skeuomorphism/assets/examples/phone-light.webp" alt="A display from edge to edge with a moon, rain, a train, the sea and a fire made of lights, over a deck with five upright faders and a play key" width="300" />
 </picture>
 
-**A board.** The repairs of a bike shop, on paper tags you drag from step to step.
+**A board.** The repairs of a bike shop. Every bike is drawn from its type and color, and the broken part is lit.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="skills/hi-fi-skeuomorphism/assets/examples/board-dark.webp" />
-  <img src="skills/hi-fi-skeuomorphism/assets/examples/board-light.webp" alt="Four wells in the desk with paper tags in them, each with a colored end and a hole" />
+  <img src="skills/hi-fi-skeuomorphism/assets/examples/board-light.webp" alt="Four wells in the desk with cards in them, each with a drawing of a bike, the letter of who repairs it in dots, and what there is to do" />
 </picture>
 
-**A tool that fills the window.** A darkroom. The photo has the only color, and the strip of film chooses it.
+**A tool that fills the window.** Patterns for fuse beads. The box below is as full as what you have left of each color, and the iron melts them together.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="skills/hi-fi-skeuomorphism/assets/examples/editor-dark.webp" />
-  <img src="skills/hi-fi-skeuomorphism/assets/examples/editor-light.webp" alt="A photo as a print on the desk, faders and a chart of dots on the right, a strip of film below" />
+  <img src="skills/hi-fi-skeuomorphism/assets/examples/editor-light.webp" alt="A toucan of 2128 beads on a board of pegs, a count and a chart on the right, and a sorting box with thirteen colors below" />
 </picture>
 
-**A website.** An island ferry. Large words, one departure board and the ticket you are about to buy.
+**A website.** An island ferry. The sea is a display with the boats where they are right now, and there are as many tickets in the pile as people who come.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="skills/hi-fi-skeuomorphism/assets/examples/page-dark.webp" />
-  <img src="skills/hi-fi-skeuomorphism/assets/examples/page-light.webp" alt="A large title, a dark board with departure times in dots, and a paper ticket with a stub" />
+  <img src="skills/hi-fi-skeuomorphism/assets/examples/page-light.webp" alt="A large title, a map of dots with two boats between a town and an island, four keys with departure times, and a pile of paper tickets" />
 </picture>
 
 **A list and one thing in it.** Water for a garden, with a knob for how much.

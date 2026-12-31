@@ -4,14 +4,14 @@ description: 'Design and build interfaces that look and feel like a well-made pi
 license: MIT
 metadata:
   author: vveyuux
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Hi-Fi Skeuomorphism
 
 Picture a good amplifier: a quiet gray body, a few keys that go in with a click, one heavy knob, small lamps that say what is on, a display made of dots. Now give it today's typography, spacing and motion. That is this style. People should want to press things, and know from across the room what is on.
 
-Look at `assets/examples.webp` before you design anything, as it shows more than words can. It has five products side by side: an app with a list, a phone, a board, a photo editor and a website. See how little their layouts have in common, and that you still know at once they are family. **That is what you make: another one of the family, with a layout that comes from your product.** What you take from them is the material, the light and the restraint.
+Look at `assets/examples.webp` before you design anything, as it shows more than words can. It has five products side by side: a phone that plays the sounds of a night, the board of a bike shop, an editor for bead patterns, the website of a ferry, and an app with a list. See how little their layouts have in common, and that you still know at once they are family. **That is what you make: another one of the family, with a layout that comes from your product.** What you take from them is the material, the light and the restraint.
 
 ## Five rules
 
@@ -51,6 +51,7 @@ Go through what the screen has to do, and pick for each what it would be on a de
 | do something in each row | flat key `.hf-plain` | Becomes a key when pointed at, so a list stays calm |
 | go to another place | keys, the current one stays down with a lit icon | In a bar on top, a rail at the side or a dock, whatever fits. On a website plain links |
 | choose one of 2 to 5 | segments `.hf-segments` | An inked mark in a well |
+| choose one of 6 or 7, or of a few that need two lines | keys with a radio button in them, `.hf-key` | The chosen one stays down, with a lamp at its edge. Days of a week, the next four boats |
 | choose one of many | `.hf-choice`, or rows in a well | The chosen row comes out of the well |
 | turn on or off | toggle `.hf-toggle` | In rows `.small`, where only the lamp in the cap burns |
 | filter, tag, several modes at once | lamp button `.hf-tag` | Colored glass, dark until it is on |
@@ -66,6 +67,8 @@ Go through what the screen has to do, and pick for each what it would be on a de
 
 **One object of your own.** A product in this style has one thing that people remember, taken from what the product is about. A tool for accounts has folders with papers in them. A podcast app may draw speech as a strip of dots that gets shorter the faster you play it, a budget has a row of glass jars, a tea timer a stand that lowers the bag into the cup. It has to do something real: open to show what is in it, move with the value, change with the state. Make it from the same materials as everything else, with `references/objects.md`. One in a view. If nothing fits, a good knob or a chart of beads is enough, and better than a decoration.
 
+**Make it big, and make it from many small true things.** This is the difference between a page in this style and one that only wears it. White cards, a table on dark glass and a picture in a frame are correct, and nobody looks twice. What people stop at has a hundred small parts, and each of them says something: the night on the phone is one display of 2000 dots where every drop is how loud the rain is. The bikes on the board are drawn from their real type and color, and the broken part is lit. The box of the bead editor is as full as what you have left of each color. The sea of the ferry shows where the boats are right now. So take the data you would have put into a table or behind a label, and ask what it looks like in the world. Then give it a third to a half of the first screen, and keep everything around it plain. Draw it from the values with SVG or with `stamp()` on a canvas. Never use a picture that only stands in for something.
+
 ## The layout is yours
 
 This skill has no layout for you, and that is on purpose. Begin with what people look at most and what they touch most, and draw that in gray boxes. Only then decide what is a panel, what is a well, and what needs no surface at all, which is most of it. Read `references/layouts.md` for how to find it, what each surface does in twelve kinds of screens, and how it goes from wide to narrow.
@@ -78,15 +81,15 @@ The usual mistake is to copy the floor plan of an example: a panel with a list a
 
 **Dose.** Count on every screen:
 
-- one inked key in an area, and at most one thing that is really big in a view
+- one inked key in an area, and at most one thing that is really big in a view. A page that only shows things has none. The chosen segment is inked too, so keep the two apart, or use keys to choose from beside an inked one
 - one title in dots in an area, 9 signs at most. Longer names, sentences and other scripts are normal text
 - few displays: two or three small ones, or one that is large. They are dark in the light theme too, so each one is loud there
 - colors come from data. With no data to color, the screen is gray with one color of lamp
-- lights that are on: few. If a normal state makes ten things glow, pick the quieter part
+- lights that are on: few. If a normal state makes ten controls glow, pick the quieter part. Data is another matter: a chart or your one object may be made of a thousand lights, in one place
 
 **Space.** 8px between keys, 10 between lamps, 20 inside a panel, 22 to 24 between the blocks of an app and 80 to 120 between those of a website. Rows in a well are 56 to 60px high with no lines between them. Radius: panel 22, well 14, key 11, small key 8, pills and round keys 999. A corner close inside another corner is smaller by the gap between them: 20 − 8 = 12.
 
-**Type.** A humanist sans at 14px: Anuphan (Latin and Thai) or IBM Plex Sans. Names 15px, secondary text 13px in `--hf-quiet`, window titles 19 to 24px, the title of a website 36 to 60px. Weights 400, 500 and 600, with nothing bolder. Sentence case everywhere outside the dots. Numbers that change are `tabular-nums`.
+**Type.** A humanist sans at 14px: Anuphan (Latin and Thai) or IBM Plex Sans. Names 15px, secondary text 13px in `--hf-quiet`, window titles 19 to 24px. A website: text 16 to 17px, titles of its parts 28px, the title 36 to 60px. Something you read from across a room: 17, 23 and 64px. Weights 400, 500 and 600, with nothing bolder. Sentence case everywhere outside the dots. Numbers that change are `tabular-nums`.
 
 **Words.** Short and plain, as a person would say it: "1 valve is stuck", "Water now", "Not connected yet". Say what is, then what to do. No jargon, no slogans, no "Oops!".
 
@@ -111,17 +114,18 @@ Read `references/motion.md` before you build lists that change, drag and drop, w
 ## How to work
 
 1. **Look first.** Open `assets/examples.webp`. In an existing project, look at its tokens, components and font, and keep its framework and conventions.
-2. **List what the screen does,** then say what gets the most room and why, name the thing for each function, the one inked key, the tint, and your one object. Write this down in a few lines before any code. The code of the example that is nearest to your kind of screen is in `assets/examples/`, with the ways it solves drag and drop, upright faders or a large display. Read it for the parts, not for the plan. If the user's request leaves the content open, choose real content from their world, never lorem ipsum or invented metrics.
+2. **List what the screen does,** then say what gets the most room and why, name the thing for each function, the one inked key, the tint, and your one object. Write this down in a few lines before any code. The code of the example that is nearest to your kind of screen is in `assets/examples/`, with the ways it solves drag and drop, upright faders, a large display on a canvas, a drawing made from data, or painting with the mouse and the keyboard. Read it for the parts, not for the plan. If the user's request leaves the content open, choose real content from their world, never lorem ipsum or invented metrics.
 3. **Bring the materials.** Copy `assets/hifi.css` into the project, and `assets/hifi.js` if you need dots, the knob, gliding rows, windows or messages. Copy them with a command, and don't retype them. `assets/sound.js` is optional. If the result has to be one file, build it with separate files and run `python3 scripts/one-file.py src/index.html index.html` at the end. The font comes from Google Fonts by a link, and `system-ui` steps in without a network. Only embed it when the user needs the page offline.
 4. **Build the layout with your own CSS, and the look with the tokens.** Need a part that isn't there? Mix it from the tokens: a surface, `--hf-sheen`, and one shadow (`--hf-key`, `--hf-pressed`, `--hf-well-shadow`, `--hf-plate`). New shadows by hand are how the light starts to come from two sides.
 5. **State goes in ARIA** (`aria-pressed`, `aria-checked`, `aria-current`, `aria-valuenow`), and the CSS reads it from there. Then the lamp and the screen reader can't disagree.
-6. **Look at it.** Take pictures in light and dark, wide and narrow, and compare them with the examples: the same material, another layout. Then go through the list below.
+6. **Look at it.** Take pictures in light and dark, wide and narrow, and compare them with the examples: the same material, another layout, and as much to look at. If yours is flatter or emptier beside them, the object is too small or shows too little. Make that better, and don't add lamps elsewhere. Then go through the list below.
 
 **In your stack.** Tokens are plain CSS variables. Tailwind: `bg-(--hf-tile) shadow-(--hf-key)`, or map them in `@theme`. shadcn and others: keep their behavior and accessibility, and put these looks on top. React, Vue, Svelte: make components of the markup in `references/components.md`. `spell()` in `hifi.js` gives path strings that go right into JSX or a template. Native apps: the colors and shadows carry over as they are: an upper light line, a dark rim, a short shadow and a soft one.
 
 ## Before you are done
 
 - [ ] The layout would make sense without the style, and it isn't the one of an example
+- [ ] One thing on it makes people stop, it is big, and every part of it says something true
 - [ ] In light and in dark. One of the two always shows what the other hides
 - [ ] At 400px wide, nothing is cut off and nothing scrolls sideways
 - [ ] You can tell in a second what is on, what is chosen and what to press next

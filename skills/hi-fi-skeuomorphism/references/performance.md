@@ -6,8 +6,9 @@ Edges, gradients and shadows are slow to draw. On one key nobody notices. On a l
 - **An `outline` is cheaper than a `border`** on a box with several gradients and round corners, as with a border each gradient is cut to the curve by itself.
 - **A light that is off is still drawn.** `opacity: 0` alone doesn't help. Add `visibility: hidden`, and turn it back on without a delay.
 - **Dots are one path,** not one circle each. Thirty-five circles for every row made a long list slow. `spell()` gives one path for all dots that are on.
-- **Beads on a canvas** from about 400. Draw one bead for each color once, and stamp it.
+- **Beads on a canvas** from about 400. Draw one bead for each color once, and stamp it: `stamp()` in `hifi.js`. What stands still goes on a second canvas once, and each frame begins with that picture: a sea of 4000 lights took 18ms a frame in Chrome when all of them were stamped again.
 - **Move with `transform` and `opacity` only.** A mask, a blur, or a width that changes in every frame stutters. When a plate has to grow, animate only the plate and move what lies on it.
+- **A scroll bar takes room when it comes,** and everything beside it gets narrower while you look or drag. `scrollbar-gutter: stable` draws wells badly in Safari and Firefox. Hide the bar where the cut rows show that there is more, or let the well be long enough.
 - **`will-change` is not a cure.** It helped only parts that change by themselves among many others. On windows it made them open later. Measure before and after, or leave it out.
 - **`backdrop-filter`** at most once or twice on a screen, and never in a list.
 - **Changing the tint paints everything again,** as every shadow and surface is mixed from it. Do it in one step, or in a few (`steps(12)`), not in 60 frames a second.

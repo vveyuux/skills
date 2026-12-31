@@ -18,15 +18,15 @@ Then place the depth. Ask of each box: does something lie in it (well), does it 
 | Kind | On the desk | Panel | Wells | What gets the dots or the light |
 | --- | --- | --- | --- | --- |
 | **List and detail** (`examples/list.html`) | what happened over time | one, around list and detail | the list | the count, the letter of each item |
-| **Phone, one hand** (`examples/phone.html`) | what you look at, on top | one deck at the lower end, from edge to edge | none | the one thing on top |
-| **Board** (`examples/board.html`) | the header, and the wells directly | none | one for each step | a count for each step. The cards are the objects |
-| **Tool that fills the window** (`examples/editor.html`) | the work itself, in the middle | one narrow one with the values | none | a chart of the work. Keys stay gray, so the work has the only color |
-| **Website to read and scroll** (`examples/page.html`) | nearly everything: large words, plain links | none | none | one display that says something true right now, and one object |
+| **Phone, one hand** (`examples/phone.html`) | nothing. The upper half is one display from edge to edge | one deck at the lower end, over the edge of the display | none | the display, which draws the values you set below |
+| **Board** (`examples/board.html`) | the header, and the wells directly | none | one for each step | a count for each step, the first letter of who does it, and on each card what is wrong. The cards are the objects, so each looks different from the next |
+| **Tool that fills the window** (`examples/editor.html`) | the work itself, in the middle, as large as it can be | one narrow one with the values, and what you work with in a box along the lower edge | none | a count and a chart of the work. Keys stay gray, so the work has the only color |
+| **Website to read and scroll** (`examples/page.html`) | nearly everything: large words, plain links | none | none | one wide display that says something true right now, one number in beads, and one object you can change |
 | **Settings, a form** | the title | one for each group, below each other | the fields | nothing, or one display that shows what the values do |
 | **One task, one device** (a timer, a remote) | the object | one with its keys | none | the value |
-| **Dashboard** | the one number that matters, large | one or two, with things of different sizes | charts as displays | only what is on or wrong. Never a grid of equal cards, each with a number and an arrow |
+| **Dashboard** | the one number that matters, large | one or two, with things of different sizes | none. Charts of beads lie on the desk, line charts are displays | only what is on or wrong. Never a grid of equal cards, each with a number and an arrow |
 | **Calendar, timetable** | the days as columns, no box around each | none, or one for the chosen day | today | now: one thin lit line |
-| **Messages** | the words of others, as plain text | none | the field to write in | who is there: a lamp and a word |
+| **Messages** | the words of others, as plain text. Your own on a raised strip at the right | one, for the list of who wrote | the field to write in | who waits, and for how long. What you hand over to somebody is a ticket, not a line of text |
 | **Table with many columns** | the filters | one around the table | none: the rows lie flat on the panel | a lamp in the state column. Lines between rows are fine here |
 | **Long text** | the text, at 17 to 18px and 65 signs wide | none | code, and what you can type in | almost nothing. One key at the end |
 
@@ -47,8 +47,8 @@ A dock at the bottom is right for an app with three to seven places that you cha
 - One inked key in a place, and one object that people remember.
 - Large words when the page is for reading: 36 to 60px for the title of a website, in the same sans at 500. Dots are for short signs and numbers, and a website can do with one display.
 - Space. On a website the blocks are 80 to 120px apart, in a tool 10 to 16.
-- On a phone: what you touch is 44px, reaches the lower edge, and respects `env(safe-area-inset-bottom)`.
+- On a phone: what you touch is 44px (`hifi.css` does that for its parts, so check the sizes you set yourself), reaches the lower edge, and respects `env(safe-area-inset-bottom)`.
 
 ## From wide to narrow
 
-Don't shrink it: put it in another order. The thing people look at comes first, then what they touch, then the rest. Columns of a board go below each other, a rail lies down as a row, a side panel goes under the work. Panels lose their padding before text loses its size.
+Don't shrink it: put it in another order. The thing people look at comes first, then what they touch, then the rest. Columns of a board go below each other, a rail lies down as a row, a side panel goes under the work. Panels lose their padding before text loses its size. A chart of beads keeps the size of its beads and shows fewer days. If it has to scale, use `round(…, 1px)` for the pitch, or the beads get oval.

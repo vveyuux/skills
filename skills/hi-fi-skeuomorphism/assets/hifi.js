@@ -24,7 +24,7 @@ const glyphs = {
   9: [14, 17, 17, 15, 1, 2, 12], '.': [0, 0, 0, 0, 0, 0, 4], ',': [0, 0, 0, 0, 4, 4, 8], ':': [0, 0, 4, 0, 4, 0, 0],
   '/': [0, 1, 2, 4, 8, 16, 0], '-': [0, 0, 0, 14, 0, 0, 0], '+': [0, 4, 4, 31, 4, 4, 0], '%': [24, 25, 2, 4, 8, 19, 3],
   '!': [4, 4, 4, 4, 4, 0, 4], '?': [14, 17, 1, 2, 4, 0, 4], '&': [12, 18, 20, 8, 21, 18, 13], "'": [4, 4, 8, 0, 0, 0, 0],
-  '#': [10, 10, 31, 10, 31, 10, 10], '°': [12, 18, 18, 12, 0, 0, 0], '×': [0, 17, 10, 4, 10, 17, 0], $: [4, 15, 20, 14, 5, 30, 4], ' ': [0, 0, 0, 0, 0, 0, 0],
+  '#': [10, 10, 31, 10, 31, 10, 10], '°': [12, 18, 18, 12, 0, 0, 0], '×': [0, 17, 10, 4, 10, 17, 0], $: [4, 15, 20, 14, 5, 30, 4], '€': [7, 8, 30, 8, 30, 8, 7], '£': [6, 9, 8, 28, 8, 8, 31], ' ': [0, 0, 0, 0, 0, 0, 0],
 }
 
 /**
@@ -74,6 +74,54 @@ export function dots(text, { size = 21, unlit = false, shine = false, label = St
     svg.querySelector('.on').style.stroke = `url(#${id})`
   }
   return svg
+}
+
+/* ---------- Beads and lights on a canvas ---------- */
+
+/** Makes a canvas as sharp as the screen, and gives its pen in CSS pixels. Call it again when its size changes. */
+export function pen(canvas) {
+  const sharp = devicePixelRatio || 1
+  canvas.width = Math.round(canvas.clientWidth * sharp)
+  canvas.height = Math.round(canvas.clientHeight * sharp)
+  const it = canvas.getContext('2d')
+  it.scale(sharp, sharp)
+  return it
+}
+
+const stamps = new Map()
+/**
+ * One bead, or one light with its glow, drawn once for each color and then stamped: `pen.drawImage(stamp('#3d6df2'), x, y, 15, 15)`.
+ * Thousands of them are fine. A `light` is as big as half of its picture, as the glow needs the room around it.
+ */
+export function stamp(color, light = false) {
+  const key = `${light} ${color}`
+  if (stamps.has(key)) return stamps.get(key)
+  const size = 64
+  const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size })
+  const it = canvas.getContext('2d')
+  const disc = (fill, r) => {
+    it.fillStyle = fill
+    it.beginPath()
+    it.arc(size / 2, size / 2, r, 0, 7)
+    it.fill()
+  }
+  const fade = (gradient, ...stops) => (stops.forEach(([at, paint]) => gradient.addColorStop(at, paint)), gradient)
+  if (light) {
+    it.globalAlpha = 0.34
+    disc(color, 32)
+    it.globalCompositeOperation = 'destination-in'
+    it.globalAlpha = 1
+    disc(fade(it.createRadialGradient(32, 32, 12, 32, 32, 32), [0, '#000'], [1, 'rgb(0 0 0 / 0)']), 32)
+    it.globalCompositeOperation = 'source-over'
+    disc(color, 16)
+    disc(fade(it.createRadialGradient(32, 32, 0, 32, 32, 16), [0, 'rgb(255 255 255 / 0.4)'], [1, 'rgb(255 255 255 / 0)']), 16)
+  } else {
+    disc(color, 32)
+    disc(fade(it.createLinearGradient(0, 27, 0, 64), [0, 'rgb(0 0 0 / 0)'], [1, 'rgb(0 0 0 / 0.3)']), 32)
+    disc(fade(it.createRadialGradient(26, 15, 0, 26, 15, 28), [0, 'rgb(255 255 255 / 0.66)'], [1, 'rgb(255 255 255 / 0)']), 32)
+  }
+  stamps.set(key, canvas)
+  return canvas
 }
 
 /* ---------- Knob ---------- */
@@ -240,8 +288,8 @@ export function toast(text, { kind = 'good', act, lasts = act ? 8000 : 4000 } = 
   if (still()) return
   if (!from) return void next.animate([{ opacity: 0, transform: 'translateY(22px) scale(0.95)' }, { opacity: 1, offset: 0.5 }, {}], { duration: 340, easing: EASE })
   const to = next.getBoundingClientRect()
-  // It stands still at the corner. Only its other edges move.
-  next.querySelector('.plate').animate({ inset: [`${from.top - to.top}px 0px 0px ${from.left - to.left}px`, '0px'] }, { duration: 300, easing: GLIDE })
+  // It stands still at its corner, wherever .hf-toasts is. Only the other edges move.
+  next.querySelector('.plate').animate({ inset: [`${from.top - to.top}px ${to.right - from.right}px ${to.bottom - from.bottom}px ${from.left - to.left}px`, '0px'] }, { duration: 300, easing: GLIDE })
   next.querySelector('.hf-seal').animate({ transform: [`translateX(${from.left - to.left}px)`, 'none'] }, { duration: 300, easing: GLIDE })
   for (const part of next.querySelectorAll('.text, .hf-button')) part.animate({ opacity: [0, 1] }, { duration: 200, delay: 70, easing: 'ease-out', fill: 'backwards' })
 }

@@ -51,8 +51,8 @@
   --hf-quiet: light-dark(#4b4b53, #b2b2ba); /* still 4.5 : 1 on a key */
 
   /* Light */
-  --hf-lamp: light-dark(color-mix(in oklab, var(--hf-tint) 78%, #000), color-mix(in oklab, var(--hf-tint) 82%, #fff)); /* the tint, clear enough for icons and text */
-  --hf-glow: light-dark(color-mix(in srgb, var(--hf-tint) 22%, transparent), color-mix(in srgb, var(--hf-tint) 15%, transparent));
+  --hf-lamp: light-dark(oklch(from var(--hf-tint) min(l, 0.53) c h), color-mix(in oklab, var(--hf-tint) 82%, #fff)); /* the tint, clear enough for icons and large text, also a yellow one */
+  --hf-glow: light-dark(color-mix(in srgb, var(--hf-tint) 11%, transparent), color-mix(in srgb, var(--hf-tint) 15%, transparent));
   --hf-unlit: light-dark(rgb(28 28 30 / 0.1), rgb(255 255 255 / 0.09)); /* a dot that is off */
 
   /* Look at this */
@@ -98,11 +98,11 @@
 
 :where(.hf) {
   margin: 0;
+  /* Both lights end inside of the first screen, so a long page has no edge where they stop. */
   background:
-    radial-gradient(50% 45% at 80% 78%, var(--hf-glow), transparent),
-    radial-gradient(60% 50% at 40% 80%, light-dark(rgb(255 255 255 / 0.75), transparent), transparent),
+    radial-gradient(50% 44% at 80% 56%, var(--hf-glow), transparent) 0 0 / 100% 100vh no-repeat,
+    radial-gradient(60% 46% at 40% 54%, light-dark(rgb(255 255 255 / 0.75), transparent), transparent) 0 0 / 100% 100vh no-repeat,
     var(--hf-desk);
-  background-attachment: fixed;
   color: var(--hf-ink);
   font: 14px/1.45 'Anuphan', 'IBM Plex Sans', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -130,6 +130,11 @@
 :where(.hf) :focus-visible {
   outline: 2px solid var(--hf-lamp);
   outline-offset: 2px;
+}
+
+/* Parts that set a display are gone as well when they are `hidden`. */
+:where(.hf) [hidden] {
+  display: none !important;
 }
 
 /* Small holes in the desk, which fade out where the content begins. Never behind another grid of dots. */
@@ -194,6 +199,7 @@
   box-shadow: var(--hf-key);
   color: var(--hf-ink);
   font-weight: 500;
+  text-decoration: none; /* a link can look like a key */
   white-space: nowrap;
   cursor: pointer;
   transition: transform 140ms var(--hf-ease), background-color 140ms ease, box-shadow 140ms ease, color 180ms ease;
@@ -234,12 +240,37 @@
   transform: translateY(1px) scale(0.985);
 }
 
-/* Stays down: the view you are in, or while it works. A light comes on behind its icon. */
-.hf-key:is([aria-pressed='true'], [aria-current]:not([aria-current='false']), [aria-expanded='true'], [aria-busy='true'], :has(> input:checked)),
-.hf-key:is([aria-pressed='true'], [aria-current]:not([aria-current='false']), :has(> input:checked)):hover:not(:disabled) {
+/* Stays down: the view you are in, or while it works. A light comes on behind its icon. A word stays in ink, as a lit one is hard to read by day. */
+:is(.hf-button, .hf-key):is([aria-pressed='true'], [aria-current]:not([aria-current='false']), [aria-expanded='true'], [aria-busy='true'], :has(> input:checked)),
+:is(.hf-button, .hf-key):is([aria-pressed='true'], [aria-current]:not([aria-current='false']), :has(> input:checked)):hover:not(:disabled) {
   background: var(--hf-well);
   box-shadow: var(--hf-pressed);
+  color: var(--hf-ink);
+}
+
+:is(.hf-button, .hf-key):is([aria-pressed='true'], [aria-current]:not([aria-current='false']), [aria-expanded='true'], [aria-busy='true'], :has(> input:checked)) > svg {
   color: var(--hf-lamp);
+}
+
+/* And a small lamp at its lower edge, which says it from across the room. */
+.hf-key::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: calc(50% - 8px);
+  width: 16px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--hf-tint);
+  box-shadow: var(--hf-led), 0 0 8px var(--hf-tint);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+
+.hf-key:is([aria-pressed='true'], [aria-current]:not([aria-current='false']), :has(> input:checked))::after {
+  opacity: 1;
+  transition-duration: 90ms;
 }
 
 :is(.hf-button, .hf-key):disabled:not([aria-busy='true']) {
@@ -290,7 +321,7 @@
 }
 
 /* Lies flat until you point at it. For what is in every row. */
-.hf-plain:not(:hover, :focus-visible, [aria-pressed='true'], [aria-expanded='true']) {
+.hf-plain:is(:disabled, :not(:hover, :focus-visible, [aria-pressed='true'], [aria-expanded='true'])) {
   background: none;
   box-shadow: none;
   color: var(--hf-quiet);
@@ -472,7 +503,7 @@
   color: var(--hf-ink);
 }
 
-.hf-segments label:not(:has(:checked)):active > * {
+.hf-segments label:not(:has(:checked)):active > span {
   transform: translateY(1px);
 }
 
@@ -728,6 +759,18 @@
   box-shadow: var(--hf-key);
 }
 
+.hf-fader:focus-visible {
+  outline: none; /* the cap has it */
+}
+
+.hf-fader:focus-visible::-webkit-slider-thumb {
+  box-shadow: var(--hf-key), 0 0 0 2px var(--hf-panel), 0 0 0 4px var(--hf-lamp);
+}
+
+.hf-fader:focus-visible::-moz-range-thumb {
+  box-shadow: var(--hf-key), 0 0 0 2px var(--hf-panel), 0 0 0 4px var(--hf-lamp);
+}
+
 /* Upright, as on a mixing desk. `--hf-size` is how tall it is. */
 .hf-fader.tall {
   writing-mode: vertical-lr;
@@ -916,8 +959,8 @@ button.hf-notice:active {
 }
 
 .hf-meter .on {
-  background: var(--hf-lamp);
-  box-shadow: 0 0 6px var(--hf-glow);
+  background: light-dark(oklch(from var(--hf-color, var(--hf-tint)) min(l, 0.7) c h), var(--hf-color, var(--hf-tint)));
+  box-shadow: var(--hf-led), 0 0 6px color-mix(in srgb, var(--hf-color, var(--hf-tint)) 45%, transparent);
 }
 
 /*
@@ -940,12 +983,11 @@ button.hf-notice:active {
 }
 
 .hf-beads i {
-  --hf-color: #74747e;
   width: var(--hf-bead-size);
   height: var(--hf-bead-size);
   margin: calc((var(--hf-pitch) - var(--hf-bead-size)) / 2);
   border-radius: 50%;
-  background: var(--hf-bead), var(--hf-color);
+  background: var(--hf-bead), var(--hf-color, #74747e); /* set it on a bead, a column or the whole chart */
 }
 
 /* The same in a row of a list: too small for a shine. */
@@ -955,7 +997,7 @@ button.hf-notice:active {
 }
 
 .hf-beads.small i {
-  background: var(--hf-color);
+  background: var(--hf-color, #74747e);
 }
 
 /* ---------- Over everything ---------- */
@@ -1119,9 +1161,15 @@ button.hf-notice:active {
 /* ---------- A finger needs more room than a pointer ---------- */
 
 @media (pointer: coarse) {
-  .hf-key {
+  .hf-key,
+  .hf-dock > .hf-key {
     min-width: 44px;
     height: 44px;
+  }
+
+  button.hf-notice {
+    min-height: 44px;
+    padding-inline: 16px;
   }
 
   .hf-button {
@@ -1130,11 +1178,28 @@ button.hf-notice:active {
   }
 
   .hf-segments label {
-    min-height: 38px;
+    min-height: 44px;
   }
 
   .hf-tag {
-    height: 42px;
+    height: 44px;
+  }
+
+  .hf-toggle {
+    zoom: 1.3;
+  }
+
+  .hf-fader {
+    height: 44px;
+  }
+
+  .hf-fader.tall {
+    width: 44px;
+    height: var(--hf-size, 180px);
+  }
+
+  .hf-fader.tall::-webkit-slider-runnable-track {
+    margin: 0 17px;
   }
 
   .hf-check {

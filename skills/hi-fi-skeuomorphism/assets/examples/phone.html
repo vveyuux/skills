@@ -4,88 +4,110 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Hush</title>
-    <!-- One layout of many: a phone in one hand. What you look at is on top, what you touch lies under the thumb. Sounds to fall asleep to, and a moon that wanes until they stop. -->
+    <!-- One layout of many: a phone in one hand. The upper half is one display that draws what you hear, what you touch lies under the thumb. Sounds to fall asleep to, and a moon that wanes until they stop. -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" />
     <link rel="stylesheet" href="../hifi.css" />
     <style>
       :root {
-        --hf-tint: oklch(0.7 0.13 275);
-        --hf-amount: 7%;
+        --hf-tint: oklch(0.72 0.13 268);
+        --hf-amount: 6%;
       }
 
       body {
         display: grid;
-        grid-template-rows: 1fr auto;
-        min-height: 100dvh;
+        grid-template-rows: minmax(0, 1fr) auto;
+        height: 100dvh;
+        min-height: 700px;
       }
 
-      .sky {
-        display: grid;
-        gap: 18px;
-        place-content: center;
-        justify-items: center;
-        padding: 20px;
-        text-align: center;
+      /* The object: a night of lights. Each sound is in it, and as loud as it is, that much there is of it. */
+      .night {
+        position: relative;
+        min-height: 0;
+        margin-bottom: -30px; /* the deck lies over its lower end */
+        background: var(--hf-screen) linear-gradient(#0a0c18, #11131f 55%, #0a0b12);
+        color: #f1f1f3;
       }
 
-      .sky h1 {
-        font-size: 24px;
+      .night canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
       }
 
-      .sky p {
-        margin: 2px 0 0;
-        color: var(--hf-quiet);
+      .night p {
+        position: absolute;
+        top: 117px;
+        left: 27px;
+        margin: 0;
+        font-weight: 500;
       }
 
-      /* The object: a round window with a moon of lights. What is left of it is what is left of the time. */
-      .moon {
-        width: 256px;
-        height: 256px;
-        border-radius: 50%;
-        background: var(--hf-screen) radial-gradient(circle, color-mix(in srgb, #ffe9b8 calc(var(--full) * 16%), transparent), transparent 68%);
-        box-shadow: inset 0 3px 12px rgb(0 0 0 / 0.75), 0 0 0 9px var(--hf-panel), 0 -1px 0 9px var(--hf-hi), 0 0 0 10px var(--hf-rim), 0 26px 40px -14px var(--hf-dusk);
+      .night small {
+        display: block;
+        color: #b2b2ba;
+        font-size: 13px;
+        font-weight: 400;
       }
 
-      .moon circle {
-        fill: rgb(255 255 255 / 0.08);
-        transition: fill 300ms ease;
-      }
-
-      .moon .on {
-        fill: #ffe9b8;
-        transition-duration: 90ms;
-      }
-
-      .moon .on.dim {
-        fill: #c9b78f;
-      }
-
-      /* The deck fills the lower end of the screen, from edge to edge. */
       .deck {
+        position: relative;
         display: grid;
-        gap: 22px;
-        padding: 26px 20px max(24px, env(safe-area-inset-bottom));
+        gap: 20px;
+        padding: 22px 16px max(22px, env(safe-area-inset-bottom));
         border-radius: 30px 30px 0 0;
       }
 
       .mixer {
-        display: flex;
-        justify-content: space-between;
-        padding: 0 4px;
-      }
-
-      .mixer label {
-        --hf-size: 172px;
         display: grid;
-        gap: 10px;
-        justify-items: center;
-        width: 58px;
-        color: var(--hf-quiet);
-        font-weight: 500;
-        transition: color 200ms ease;
+        grid-template-columns: repeat(5, 1fr);
       }
 
-      .mixer label.on {
+      .channel {
+        --hf-size: 142px;
+        --hf-tint: var(--color);
+        display: grid;
+        gap: 12px 0;
+        justify-items: center;
+        color: var(--hf-quiet);
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .channel > div {
+        display: flex;
+        gap: 2px;
+        align-items: center;
+        margin-left: -9px;
+      }
+
+      /* How loud it is, for the eye: the same dots as in the display. */
+      .steps {
+        width: 7px;
+        height: 126px;
+        background: radial-gradient(circle, var(--color) 2.6px, transparent 3.2px) center bottom / 7px 14px;
+        clip-path: inset(calc(100% - round(var(--hf-at), 11.111%)) 0 0);
+      }
+
+      .channel > div::before {
+        content: '';
+        width: 7px;
+        height: 126px;
+        margin-right: -9px;
+        background: radial-gradient(circle, var(--hf-unlit) 2.6px, transparent 3.2px) center bottom / 7px 14px;
+      }
+
+      .channel .hf-key {
+        width: 54px;
+        height: 46px;
+        border-radius: 14px;
+      }
+
+      .channel span {
+        margin-top: -5px;
+      }
+
+      .channel:has([aria-pressed='true']) span {
         color: var(--hf-ink);
       }
 
@@ -97,11 +119,13 @@
 
       .ends .hf-segments {
         flex: 1;
+        padding: 4px;
       }
 
       .ends .hf-segments label {
-        min-height: 44px;
+        min-height: 48px;
         padding-inline: 6px;
+        font-size: 15px;
       }
 
       .play {
@@ -114,29 +138,40 @@
       /* With more room they lie side by side, as on a night table. */
       @media (min-width: 760px) {
         body {
-          grid-template: 1fr / 1fr 440px;
+          grid-template: minmax(0, 1fr) / minmax(0, 1fr) 400px;
+          gap: 26px;
           align-items: center;
-          max-width: 980px;
+          max-width: 1100px;
           margin: auto;
+          padding: 26px;
+        }
+
+        .night {
+          height: 100%;
+          max-height: 640px;
+          margin: 0;
+          overflow: hidden;
+          border-radius: 26px;
+          box-shadow: 0 0 0 9px var(--hf-panel), 0 -1px 0 9px var(--hf-hi), 0 0 0 10px var(--hf-rim), 0 30px 44px -10px var(--hf-dusk);
         }
 
         .deck {
-          padding: 28px 26px;
+          padding: 28px 20px;
           border-radius: 26px;
         }
       }
     </style>
   </head>
   <body class="hf">
-    <section class="sky">
-      <svg class="moon" id="moon" viewBox="-128 -128 256 256" role="img"></svg>
-      <div><h1 id="left"></h1><p id="until"></p></div>
+    <section class="night">
+      <canvas id="night" role="img"></canvas>
+      <p><span id="left"></span><small id="until"></small></p>
     </section>
 
     <main class="hf-panel deck">
       <div class="mixer" id="mixer"></div>
       <div class="ends">
-        <div class="hf-segments" id="timer" role="radiogroup" aria-label="Stop after">
+        <div class="hf-segments" id="timer" role="radiogroup" aria-label="Minutes until it is quiet">
           <label><input type="radio" name="timer" value="15" /><span>15</span></label>
           <label><input type="radio" name="timer" value="30" /><span>30</span></label>
           <label><input type="radio" name="timer" value="45" checked /><span>45</span></label>
@@ -147,16 +182,18 @@
     </main>
 
     <script type="module">
+      import { pen, spell, stamp } from '../hifi.js'
+
       const $ = (id) => document.getElementById(id)
 
       // All of them are the same noise through another filter, and some swell in their own time.
-      const sounds = [
-        { name: 'Rain', level: 70, type: 'highpass', at: 1400, loud: 0.16 },
-        { name: 'Wind', level: 25, type: 'bandpass', at: 420, loud: 0.5, swell: 0.13 },
-        { name: 'Sea', level: 55, type: 'lowpass', at: 520, loud: 0.5, swell: 0.09 },
-        { name: 'Fire', level: 0, type: 'lowpass', at: 190, loud: 0.9, swell: 5 },
-        { name: 'Train', level: 0, type: 'lowpass', at: 130, loud: 1.3, swell: 1.7 },
-      ]
+      const sounds = {
+        rain: { name: 'Rain', level: 55, color: 'oklch(0.68 0.15 255)', type: 'highpass', at: 1400, loud: 0.16, icon: 'M6.500 3.500v3M13.500 3.500v3M10 7v4M6.500 11.500v4M13.500 11.500v4' },
+        wind: { name: 'Wind', level: 0, color: 'oklch(0.8 0.02 255)', type: 'bandpass', at: 420, loud: 0.5, swell: 0.13, icon: 'M2.500 8h9.500a2.300 2.300 0 1 0-2.200-3M2.500 11.500h12.500a2.200 2.200 0 1 1-2 3' },
+        sea: { name: 'Sea', level: 70, color: 'oklch(0.72 0.12 195)', type: 'lowpass', at: 520, loud: 0.5, swell: 0.09, icon: 'M2.500 8c1.900 0 1.900-2 3.750-2s1.900 2 3.750 2 1.900-2 3.750-2 1.900 2 3.750 2M2.500 13c1.900 0 1.900-2 3.750-2s1.900 2 3.750 2 1.900-2 3.750-2 1.900 2 3.750 2' },
+        fire: { name: 'Fire', level: 45, color: 'oklch(0.68 0.19 38)', type: 'lowpass', at: 190, loud: 0.9, swell: 5, icon: 'M10 2.500c.5 3 4.500 4.700 4.500 9a4.500 4.500 0 0 1-9 0c0-1.700.8-2.700 1.700-3.600.3 1.200 1 1.700 1.600 1.800C8.500 7 8.700 4.500 10 2.500z' },
+        train: { name: 'Train', level: 35, color: 'oklch(0.85 0.14 88)', type: 'lowpass', at: 130, loud: 1.3, swell: 1.7, icon: 'M5 4.500h10v9H5zM5 9.500h10M7 16.500l1-3M13 16.500l-1-3' },
+      }
       let audio
       function start() {
         audio = new AudioContext()
@@ -165,7 +202,7 @@
         for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
         const all = (audio.all = new GainNode(audio, { gain: 0 }))
         all.connect(audio.destination)
-        for (const it of sounds) {
+        for (const it of Object.values(sounds)) {
           const source = new AudioBufferSourceNode(audio, { buffer: noise, loop: true })
           const wave = new GainNode(audio, { gain: 1 })
           it.gain = new GainNode(audio, { gain: 0 })
@@ -178,47 +215,173 @@
           source.start(0, Math.random() * 3)
         }
       }
-      const mix = () => audio && sounds.forEach((it) => it.gain.gain.setTargetAtTime((it.level / 100) ** 2 * it.loud, audio.currentTime, 0.05))
+      const mix = () => audio && Object.values(sounds).forEach((it) => it.gain.gain.setTargetAtTime((it.level / 100) ** 2 * it.loud, audio.currentTime, 0.05))
 
-      for (const it of sounds) {
-        const channel = document.createElement('label')
-        channel.innerHTML = `<input type="range" class="hf-fader tall" min="0" max="100" step="5" value="${it.level}" aria-orientation="vertical" /><span>${it.name}</span>`
-        const fader = channel.firstChild
+      for (const it of Object.values(sounds)) {
+        const channel = document.createElement('div')
+        channel.className = 'channel hf-look'
+        channel.style.setProperty('--color', it.color)
+        channel.innerHTML = `<div><i class="steps"></i><input type="range" class="hf-fader tall" min="0" max="100" step="5" value="${it.level}" aria-label="${it.name}" aria-orientation="vertical" /></div>
+          <button class="hf-key" aria-label="${it.name}"><svg viewBox="0 0 20 20" width="20" height="20"><path d="${it.icon}" /></svg></button><span aria-hidden="true">${it.name}</span>`
+        const [fader, key] = [channel.querySelector('input'), channel.querySelector('button')]
+        let was = it.level || 50
         const show = () => {
-          it.level = +fader.value
-          fader.style.setProperty('--hf-at', `${it.level}%`)
-          channel.classList.toggle('on', it.level > 0)
+          fader.value = it.level
+          channel.style.setProperty('--hf-at', `${it.level}%`)
+          key.ariaPressed = String(it.level > 0)
+          if (it.level) was = it.level
           mix()
+          tell()
         }
-        fader.oninput = show
+        fader.oninput = () => ((it.level = +fader.value), show())
+        // Off with one press, and back to where it was.
+        key.onclick = () => ((it.level = it.level ? 0 : was), show())
+        it.show = show
         $('mixer').append(channel)
-        show()
       }
 
-      // The moon: dots in a circle, and a few darker ones for its seas.
-      const seas = [[-0.35, -0.4, 0.26], [0.2, -0.25, 0.2], [-0.1, 0.3, 0.3], [0.5, 0.25, 0.14]]
-      const lights = []
-      for (let y = -8; y <= 8; y++)
-        for (let x = -8; x <= 8; x++) {
-          if (Math.hypot(x, y) > 8.4) continue
-          const light = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-          for (const [name, value] of Object.entries({ cx: x * 12, cy: y * 12, r: 4.4 })) light.setAttribute(name, value)
-          light.classList.toggle('dim', seas.some(([a, b, r]) => Math.hypot(x / 8.4 - a, y / 8.4 - b) < r))
-          $('moon').append(light)
-          lights.push({ light, x: x / 8.4, y: y / 8.4 })
+      /* ---------- The night ---------- */
+
+      const PITCH = 9
+      const CREAM = '#ffe9b8'
+      const seas = [[-0.35, -0.4, 0.27], [0.25, -0.3, 0.2], [-0.05, 0.28, 0.3], [0.55, 0.2, 0.15]] // of the moon
+      const chance = (n) => Math.abs(Math.sin(n * 127.1) * 43758.5453) % 1 // the same for the same number
+      let ink
+      let [wide, high] = [0, 0]
+      let time = 43.4
+
+      function draw() {
+        if (!ink) return
+        const [w, h] = [ink.canvas.clientWidth, ink.canvas.clientHeight]
+        ink.clearRect(0, 0, w, h)
+        const lights = new Map() // the last one on a place wins
+        const put = (x, y, color, bright = 1) => ((x = Math.round(x)), (y = Math.round(y)), x >= 0 && x < wide && y >= 0 && y < high && lights.set(y * wide + x, [color, bright]))
+        const level = (name) => sounds[name].level / 100
+        const shore = Math.round(high * 0.6)
+        const moon = { x: wide - 13, y: 12, r: 9.4 }
+        const full = seconds / 3600
+
+        // The sea comes in rows, longer ones in front. The moon lies on it.
+        const loud = level('sea')
+        for (let y = shore; y < high; y++) {
+          const near = (y - shore) / (high - shore)
+          for (let x = 0; x < wide; x++) {
+            const own = chance(y) * 40
+            const wave = Math.sin(x * (0.6 - near * 0.34) + time * (0.5 + chance(y + 0.5) * 0.7) + own) + Math.sin(x * 0.19 - time * 0.4 + own * 3) * 0.8
+            const path = Math.abs(x - moon.x + Math.sin(time * 1.3 + y * 1.7) * 1.3) < 1.5 + near * 5 * full
+            if (full && path && wave > -0.2) put(x, y, CREAM, 0.35 + 0.5 * (1 - near))
+            else if (wave > 1.35 - loud * 1.9) put(x, y, sounds.sea.color, loud ? 0.28 + 0.6 * loud * Math.min(1, Math.max(0, wave) / 1.4) : 0)
+            else if (y === shore) put(x, y, sounds.sea.color, 0.2)
+          }
         }
+
+        // The beach is a dark hill in front of the water.
+        const sand = (x) => high - 5 - 5.5 * Math.exp(-(((x - wide * 0.2) / (wide * 0.24)) ** 2))
+        for (let x = 0; x < wide; x++) for (let y = Math.round(sand(x)); y < high; y++) lights.delete(y * wide + x)
+
+        // The train goes along the water, and it takes a while until the next one.
+        if (level('train')) {
+          const head = ((time * 7) % (wide + 50)) - 4
+          for (let i = 0; i < 27; i++) {
+            if (i % 9 === 8) continue
+            put(head - i, shore - 3, '#8a8f9c', 0.4)
+            put(head - i, shore - 2, i % 2 ? '#8a8f9c' : sounds.train.color, i % 2 ? 0.4 : 0.65 + level('train') / 3)
+            put(head - i, shore - 1, '#8a8f9c', 0.4)
+          }
+          put(head + 1, shore - 1, '#fff', 0.9)
+        }
+
+        for (let y = -10; y <= 10; y++)
+          for (let x = -10; x <= 10; x++) {
+            const [a, b] = [x / moon.r, y / moon.r]
+            if (Math.hypot(a, b) > 1) continue
+            const on = full > 0 && a <= -Math.cos(Math.PI * full) * Math.sqrt(1 - b * b)
+            const sea = seas.some(([p, q, r]) => Math.hypot(a - p, b - q) < r)
+            put(moon.x + x, moon.y + y, on ? CREAM : '#fff', on ? (sea ? 0.66 : 1) : 0.13)
+          }
+
+        // The wind takes the drops along.
+        const lean = level('wind') * 0.9
+        for (let n = 0; n < level('rain') * wide * 2.2; n++) {
+          const fall = (time * (13 + chance(n) * 7) + chance(n + 0.5) * high * 3) % (high + 8)
+          for (let i = 0; i < 3; i++) {
+            const [x, y] = [(((chance(n + 0.2) * wide * 2 + (fall - i) * lean) % wide) + wide) % wide, fall - i]
+            if (Math.hypot(x - moon.x, y - moon.y) > moon.r + 1 && y < sand(x)) put(x, y, sounds.rain.color, 0.9 - i * 0.3)
+          }
+        }
+        for (let n = 0; n < level('wind') * 14; n++) {
+          const [x, long] = [((time * (9 + chance(n + 0.3) * 9) + chance(n) * 200) % (wide + 30)) - 8, 5 + chance(n + 0.7) * 8]
+          const y = 2 + chance(n + 0.1) * (shore - 6)
+          for (let i = 0; i < long; i++) put(x - i, y + Math.sin((x - i) * 0.3 + n) * 1.2, sounds.wind.color, 0.75 * (1 - i / long))
+        }
+
+        // The fire burns on the beach, red at its tips.
+        const heat = level('fire')
+        if (heat) {
+          const [x0, y0] = [Math.round(wide * 0.2), high - 9]
+          const top = 5 + heat * 13
+          // Three tongues, and each flickers in its own time.
+          const tongue = (x, at, wide, tall, speed) => tall * Math.exp(-(((x - at - Math.sin(time * speed) * 0.5) / wide) ** 2)) * (0.86 + 0.14 * Math.sin(time * speed * 2.3 + at))
+          for (let x = -5; x <= 5; x++) {
+            const tall = top * Math.max(tongue(x, 0, 1.5 + heat, 1, 5), tongue(x, -3, 1.3, 0.56, 7), tongue(x, 3, 1.4, 0.66, 6))
+            for (let y = 0; y < tall; y++) put(x0 + x, y0 - y, y < tall * 0.4 && Math.abs(x) < 3 ? '#ffe08a' : y < tall * 0.72 ? '#ff9d45' : '#e8482c', 1 - (y / top) * 0.3)
+          }
+          for (let x = -6; x <= 6; x++) for (let y = 1; y < 4; y++) if (Math.abs(x) < 7 - y * 1.5) put(x0 + x, y0 + y, y === 1 ? '#b0633a' : '#7a4a35', (y === 1 ? 0.9 : 0.5) * (0.6 + heat * 0.4))
+        }
+
+        // The minutes, on the same dots as the rest. Nothing falls through them or through the words below.
+        for (const place of lights.keys()) if (place % wide < 17 && place / wide >= 2 && place / wide < 18) lights.delete(place)
+        const minutes = String(Math.ceil(seconds / 60)).padStart(2, '0')
+        for (const [, x, y] of spell(minutes).on.matchAll(/M(\d+) (\d+)/g)) put(3 + (x - 5) / 10, 4 + (y - 5) / 10, '#f1f1f3')
+
+        ink.fillStyle = 'rgb(255 255 255 / 0.075)'
+        const left = (w - wide * PITCH) / 2
+        for (let y = 0; y < high; y++)
+          for (let x = 0; x < wide; x++) {
+            const light = lights.get(y * wide + x)
+            const [px, py] = [left + (x + 0.5) * PITCH, (y + 0.5) * PITCH + 5]
+            if (light) {
+              ink.globalAlpha = light[1] * (playing ? 1 : light[0] === '#f1f1f3' ? 1 : 0.55) // half asleep until it plays
+              ink.drawImage(stamp(light[0], true), px - 6.9, py - 6.9, 13.8, 13.8)
+              ink.globalAlpha = 1
+            } else {
+              ink.globalAlpha = x < 16 && y > 11 && y < 18 ? 0.35 : 1 // behind the words
+              ink.beginPath()
+              ink.arc(px, py, 2.6, 0, 7)
+              ink.fill()
+              ink.globalAlpha = 1
+            }
+          }
+      }
+      new ResizeObserver(() => {
+        ink = pen($('night'))
+        wide = Math.floor(ink.canvas.clientWidth / PITCH)
+        high = Math.floor((ink.canvas.clientHeight - 5) / PITCH)
+        draw()
+      }).observe($('night'))
+
+      const still = matchMedia('(prefers-reduced-motion: reduce)')
+      let last = 0
+      function run(now) {
+        if (!playing) return
+        // A display changes 24 times a second, and a phone beside the bed stays cool.
+        if (now - last > 40) {
+          if (!still.matches) time += Math.min(0.1, (now - last) / 1000)
+          last = now
+          draw()
+        }
+        requestAnimationFrame(run)
+      }
 
       let seconds = 45 * 60
       let playing = false
       function tell() {
-        const full = seconds / 3600
-        for (const { light, x, y } of lights) light.classList.toggle('on', full > 0 && x <= -Math.cos(Math.PI * full) * Math.sqrt(Math.max(0, 1 - y * y)) + 0.04)
-        $('moon').style.setProperty('--full', full)
         const minutes = Math.ceil(seconds / 60)
-        $('left').textContent = !minutes ? 'Good night' : playing ? `${minutes} minute${minutes === 1 ? '' : 's'} left` : `${minutes} minutes`
-        $('moon').ariaLabel = `${minutes} of 60 minutes`
+        $('left').textContent = !minutes ? 'Good night' : playing ? `minute${minutes === 1 ? '' : 's'} left` : 'minutes'
         const end = new Date(Date.now() + seconds * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-        $('until').textContent = !minutes ? 'It is quiet now' : playing ? `Quiet at ${end}` : 'Then it goes quiet by itself'
+        $('until').textContent = !minutes ? 'It is quiet now' : playing ? `Quiet at ${end}` : 'Then it goes quiet'
+        $('night').ariaLabel = `A night by the sea. The moon is left for ${minutes} of 60 minutes. ${Object.values(sounds).filter((it) => it.level).map((it) => `${it.name} ${it.level}`).join(', ')}`
+        draw()
       }
       function turn(on) {
         playing = on
@@ -228,6 +391,7 @@
         $('play').querySelector('path').setAttribute('d', on ? 'M7 4.500v11M13 4.500v11' : 'M6.500 4l9 6-9 6z')
         if (on && !seconds) seconds = +document.querySelector('[name=timer]:checked').value * 60
         tell()
+        if (on) requestAnimationFrame(run)
       }
       $('play').onclick = () => turn(!playing)
       $('timer').onchange = (e) => ((seconds = +e.target.value * 60), tell())
@@ -238,7 +402,7 @@
         if (seconds <= 0) (seconds = 0), turn(false)
         else tell()
       }, 1000)
-      tell()
+      for (const it of Object.values(sounds)) it.show()
     </script>
   </body>
 </html>

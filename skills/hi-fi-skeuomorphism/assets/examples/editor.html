@@ -3,258 +3,297 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Darkroom</title>
-    <!-- One layout of many: a tool that fills the window. The work is in the middle and has the most room, what changes it lies around it. For photos, with a strip of film to choose from. -->
+    <title>Pegs</title>
+    <!-- One layout of many: a tool that fills the window. The work is in the middle and has the most room, what changes it lies around it. Patterns for beads that you lay on a board of pegs and iron. -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&display=swap" />
     <link rel="stylesheet" href="../hifi.css" />
     <style>
       :root {
-        --hf-tint: oklch(0.64 0.21 22); /* the lamp of a darkroom */
+        --hf-tint: oklch(0.7 0.17 350);
+        --hf-amount: 1%;
       }
 
       body {
         display: grid;
-        grid-template: 'top top top' auto 'rail print side' minmax(0, 1fr) 'film film film' auto / 60px minmax(0, 1fr) 292px;
+        grid-template: 'top top top' auto 'rail board side' minmax(0, 1fr) 'box box box' auto / 72px minmax(0, 1fr) 272px;
         height: 100vh;
-        min-height: 680px;
+        min-height: 700px;
       }
 
       header {
         display: grid;
         grid-area: top;
         grid-template-columns: 1fr auto 1fr;
+        gap: 12px;
         align-items: center;
-        padding: 14px 16px 10px;
+        padding: 14px 18px 12px;
       }
 
       header h1 {
         font-size: 15px;
       }
 
-      header > div:last-child {
+      header > div {
         display: flex;
         gap: 8px;
-        justify-content: end;
       }
 
-      .quiet {
-        color: var(--hf-quiet);
+      header > :last-child {
+        justify-content: end;
       }
 
       .rail {
         display: flex;
         grid-area: rail;
         flex-direction: column;
-        gap: 8px;
+        gap: 10px;
         align-items: center;
         justify-content: center;
       }
 
-      /* The photo is a print on the desk. Nothing around it has a color, so you see its own. */
-      .desk {
+      .rail .hf-key {
+        min-width: 44px;
+        height: 44px;
+        border-radius: 13px;
+      }
+
+      .rail hr {
+        width: 22px;
+        height: 1px;
+        margin: 4px 0;
+        border: 0;
+        background: var(--hf-line);
+      }
+
+      .place {
         display: grid;
-        grid-area: print;
+        grid-area: board;
         place-items: center;
         min-width: 0;
         min-height: 0;
-        padding: 10px 26px 26px;
+        padding: 2px 10px 16px;
         container-type: size;
       }
 
-      .print {
-        position: relative;
-        width: min(100cqw, 100cqh * 1.5);
-        aspect-ratio: 3 / 2;
-        border-radius: 3px;
-        background: light-dark(#fff, #e9e9ec);
-        box-shadow: 0 0 0 1px var(--hf-rim), 0 2px 4px var(--hf-rim), 0 30px 50px -18px var(--hf-dusk);
-        transition: width 300ms var(--hf-glide);
+      /* A plate of milky plastic. It is as wide as its pegs, so nothing is ever half a bead. */
+      .plate {
+        width: round(down, min(100cqw - 26px, (100cqh - 26px) * 56 / 38), 56px);
+        padding: 13px;
+        box-sizing: content-box;
+        border-radius: 20px;
+        background: light-dark(#fbfbfd, #35353b) var(--hf-sheet);
+        box-shadow: var(--hf-plate);
       }
 
-      .print.square {
-        width: min(100cqw, 100cqh);
-        aspect-ratio: 1;
-      }
-
-      .photo {
-        position: absolute;
-        inset: 12px;
-        overflow: hidden;
-        isolation: isolate;
-      }
-
-      .photo img {
+      .plate canvas {
         display: block;
         width: 100%;
-        height: 100%;
-        object-fit: cover;
-        filter: brightness(var(--light, 1)) contrast(var(--contrast, 1)) saturate(var(--color, 1));
-      }
-
-      .photo.turned img {
-        transform: scaleX(-1);
-      }
-
-      .photo::before,
-      .photo::after,
-      .photo > i {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        pointer-events: none;
-      }
-
-      .photo::before {
-        background: var(--warm, transparent);
-        mix-blend-mode: soft-light;
-      }
-
-      .photo::after {
-        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 2.200 -.7'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
-        mix-blend-mode: overlay;
-        opacity: var(--grain, 0);
-      }
-
-      .photo > i {
-        background: linear-gradient(90deg, transparent calc(33.33% - 0.5px), rgb(255 255 255 / 0.75) 0 calc(33.33% + 0.5px), transparent 0 calc(66.66% - 0.5px), rgb(255 255 255 / 0.75) 0 calc(66.66% + 0.5px), transparent 0), linear-gradient(transparent calc(33.33% - 0.5px), rgb(255 255 255 / 0.75) 0 calc(33.33% + 0.5px), transparent 0 calc(66.66% - 0.5px), rgb(255 255 255 / 0.75) 0 calc(66.66% + 0.5px), transparent 0);
-        opacity: 0;
-        transition: opacity 160ms ease;
-      }
-
-      .photo.grid > i {
-        opacity: 1;
+        aspect-ratio: 56 / 38;
+        border-radius: 6px;
+        cursor: crosshair;
+        touch-action: none;
       }
 
       .side {
         display: flex;
         grid-area: side;
         flex-direction: column;
-        gap: 16px;
-        margin: 0 16px 16px 0;
-        padding: 16px;
+        gap: 18px;
+        margin: 2px 18px 16px 0;
+        padding: 18px;
       }
 
-      .side .hf-screen {
-        height: 104px;
-        padding: 12px;
+      .count {
+        display: flex;
+        gap: 14px;
+        align-items: center;
       }
 
-      .side svg.tones {
-        width: 100%;
-        height: 100%;
+      .count .hf-screen {
+        padding: 10px 11px;
       }
 
-      .tones path {
-        fill: none;
-        stroke: var(--hf-unlit);
-        stroke-linecap: round;
-        stroke-width: 6.6px;
+      .count p {
+        margin: 0;
+        color: var(--hf-quiet);
+        font-size: 13px;
+        line-height: 1.35;
       }
 
-      .tones .on {
-        stroke: #f1f1f3;
-      }
-
-      .set {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        row-gap: 2px;
+      .count b {
+        display: block;
+        color: var(--hf-ink);
+        font-size: 14px;
         font-weight: 500;
       }
 
-      .set output {
-        color: var(--hf-quiet);
-        font-variant-numeric: tabular-nums;
+      .set {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 500;
       }
 
-      .set input {
-        grid-column: 1 / -1;
-      }
-
-      .side > .hf-button {
+      .used {
+        display: grid;
+        gap: 8px;
         margin-top: auto;
       }
 
-      /* The object: a strip of film. The chosen frame has the light behind it. */
-      .film {
-        grid-area: film;
-        overflow: auto hidden;
-        background: linear-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px), linear-gradient(90deg, #1d1614, #2a1f1b 30%, #1d1614 70%);
-        box-shadow: 0 -1px 0 rgb(0 0 0 / 0.6), 0 -10px 24px -8px var(--hf-dusk);
-        scrollbar-width: none;
+      .used p {
+        margin: 0;
+        color: var(--hf-quiet);
+        font-size: 13px;
       }
 
-      .frames {
-        display: flex;
-        gap: 10px;
-        justify-content: safe center;
-        width: max-content;
-        min-width: 100%;
-        padding: 22px 16px;
-        background:
-          radial-gradient(5px 4px, var(--hf-desk) 88%, transparent) 0 5px / 20px 12px round no-repeat,
-          radial-gradient(5px 4px, var(--hf-desk) 88%, transparent) 0 calc(100% - 5px) / 20px 12px round no-repeat;
+      .used .hf-beads {
+        margin-left: -3px;
       }
 
-      .frames button {
+      /* The object: a sorting box. Every color has its own compartment with the beads you have left of it. */
+      .box {
+        display: grid;
+        grid-area: box;
+        grid-template-columns: repeat(13, minmax(0, 1fr));
+        gap: 6px;
+        margin: 0 18px 18px;
+        padding: 8px;
+        border-radius: 22px;
+        background: light-dark(#fbfbfd, #35353b) var(--hf-sheen);
+        box-shadow: var(--hf-plate);
+      }
+
+      .cup {
         position: relative;
-        flex-shrink: 0;
-        width: 116px;
-        height: 77px;
-        padding: 0;
+        display: block;
+        height: 104px;
         overflow: hidden;
-        border: 0;
-        border-radius: 4px;
-        background: #000;
+        border-radius: 14px;
+        background: var(--hf-well);
         cursor: pointer;
       }
 
-      .frames img {
+      .cup canvas {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
-        object-fit: cover;
-        opacity: 0.42;
-        filter: sepia(0.5);
-        transition: opacity 300ms ease, filter 300ms ease;
       }
 
-      .frames button:hover img {
-        opacity: 0.6;
+      /* The shadow of its walls falls on the beads. */
+      .cup::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(rgb(0 0 0 / 0.2), transparent 26%) no-repeat;
+        box-shadow: inset 0 3px 7px rgb(0 0 0 / 0.34), inset 0 0 0 1px var(--hf-rim);
+        pointer-events: none;
       }
 
-      .frames [aria-pressed='true'] {
-        box-shadow: 0 0 0 2px #fff3e0, 0 0 22px rgb(255 236 206 / 0.55);
+      .cup input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: inherit;
       }
 
-      .frames [aria-pressed='true'] img {
-        opacity: 1;
-        filter: none;
-        transition-duration: 90ms;
+      .cup span {
+        position: absolute;
+        z-index: 1;
+        bottom: 7px;
+        left: 50%;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: var(--hf-card);
+        box-shadow: 0 0 0 1px var(--hf-rim), 0 2px 4px var(--hf-rim);
+        font-size: 12px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        translate: -50% 0;
       }
 
-      @media (max-width: 860px) {
+      .cup:has(:checked) {
+        box-shadow: 0 0 0 2px var(--hf-card), 0 0 0 4.5px var(--hf-tint), 0 0 16px 3px var(--hf-tint);
+      }
+
+      .cup:has(:checked) span {
+        background: var(--hf-ink);
+        color: var(--hf-on-ink);
+      }
+
+      .cup:has(:focus-visible) {
+        outline: 2px solid var(--hf-ink);
+        outline-offset: 5px;
+      }
+
+      .cup.few span {
+        background: var(--hf-alert-well);
+        color: var(--hf-alert-text);
+      }
+
+      /* Not over the colors. */
+      .hf-toasts {
+        right: 26px;
+        bottom: 154px;
+      }
+
+      @media (max-width: 960px) {
         body {
-          grid-template: 'top' auto 'print' auto 'film' auto 'rail' auto 'side' auto / minmax(0, 1fr);
+          grid-template: 'top' auto 'board' auto 'box' auto 'rail' auto 'side' auto / minmax(0, 1fr);
           height: auto;
         }
 
         header {
           grid-template-columns: 1fr auto;
+          padding-inline: 12px;
+        }
+
+        header > h1 {
+          grid-row: 1;
         }
 
         header > :first-child {
-          display: none;
+          grid-row: 2;
+          grid-column: 1 / -1;
+          justify-content: space-between;
         }
 
-        .desk {
-          height: 72vw;
-          padding: 4px 14px 18px;
+        .place {
+          height: calc(100vw * 0.68 + 20px);
+          padding: 0 6px 12px;
+        }
+
+        .plate {
+          width: calc(100cqw - 16px);
+          padding: 8px;
+          border-radius: 14px;
+        }
+
+        .box {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          margin: 0 12px;
+        }
+
+        .cup {
+          height: 74px;
         }
 
         .rail {
           flex-direction: row;
           padding: 16px 0;
+        }
+
+        .rail hr {
+          width: 1px;
+          height: 22px;
+          margin: 0 2px;
         }
 
         .side {
@@ -265,144 +304,353 @@
   </head>
   <body class="hf">
     <header>
-      <span class="quiet" id="which"></span>
-      <h1 id="name"></h1>
       <div>
-        <button class="hf-button" id="before" title="Hold it to see the photo as it was">Before</button>
-        <button class="hf-button hf-main" id="save">Save a copy</button>
+        <span style="display: flex; gap: 8px">
+          <button class="hf-key" id="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M7 4L3.500 7.500 7 11M4 7.500h8a4.500 4.500 0 0 1 0 9H9" /></svg></button>
+          <button class="hf-key" id="redo" aria-label="Redo" title="Redo"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M13 4l3.500 3.500L13 11M16 7.500H8a4.500 4.500 0 0 0 0 9h3" /></svg></button>
+        </span>
+        <div class="hf-segments" id="how" role="radiogroup" aria-label="Show it">
+          <label><input type="radio" name="how" value="loose" checked /><span>Beads</span></label>
+          <label><input type="radio" name="how" value="ironed" /><span>Ironed</span></label>
+        </div>
+      </div>
+      <h1>Toucan</h1>
+      <div>
+        <button class="hf-button hf-main" id="print">Print it in real size</button>
       </div>
     </header>
 
-    <nav class="rail" aria-label="Frame">
-      <button class="hf-key" data-look="square" aria-pressed="false" aria-label="Square" title="Square"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M6 2.500V14h11.500M2.500 6H14v11.500" /></svg></button>
-      <button class="hf-key" data-look="turned" aria-pressed="false" aria-label="Mirror" title="Mirror"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M10 3v14M7.500 5.500v9l-5-1.500zM12.500 5.500v9l5-1.500z" /></svg></button>
-      <button class="hf-key" data-look="grid" aria-pressed="false" aria-label="Thirds" title="Thirds"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M3 3h14v14H3zM7.700 3v14M12.300 3v14M3 7.700h14M3 12.300h14" /></svg></button>
+    <nav class="rail" aria-label="Tools">
+      <label class="hf-key" title="Lay beads"><input type="radio" name="tool" value="lay" checked aria-label="Lay beads" /><svg viewBox="0 0 20 20" width="20" height="20"><path d="M12.500 4.500l3 3L7 16l-3.700.7L4 13zM10.700 6.300l3 3" /></svg></label>
+      <label class="hf-key" title="Fill"><input type="radio" name="tool" value="fill" aria-label="Fill" /><svg viewBox="0 0 20 20" width="20" height="20"><path d="M8.500 3.500l7 7-5.500 5.500a1.500 1.500 0 0 1-2 0L3 11a1.500 1.500 0 0 1 0-2zM3 10h12M17 13.500c.8 1.200 1.200 1.800 1.200 2.300a1.200 1.200 0 0 1-2.400 0c0-.5.4-1.100 1.200-2.300z" /></svg></label>
+      <label class="hf-key" title="Take beads off"><input type="radio" name="tool" value="take" aria-label="Take beads off" /><svg viewBox="0 0 20 20" width="20" height="20"><path d="M8 16.500h8.500M4 11.500l7-7a1.500 1.500 0 0 1 2 0l3 3a1.500 1.500 0 0 1 0 2l-7 7H7l-3-3a1.500 1.500 0 0 1 0-2zM7.500 8l5 5" /></svg></label>
+      <hr />
+      <button class="hf-key" id="empty" aria-label="Take all off" title="Take all off"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M3.500 5.500h13M8 5.500v-2h4v2M5 5.500l.8 11h8.400l.8-11M8.500 8.500v5M11.500 8.500v5" /></svg></button>
     </nav>
 
-    <main class="desk"><div class="print" id="print"><div class="photo" id="photo"><img alt="" /><i></i></div></div></main>
+    <main class="place"><div class="plate"><canvas id="board" tabindex="0" role="application"></canvas></div></main>
 
-    <section class="hf-panel side" aria-label="Light and color">
-      <div class="hf-screen"><svg class="tones" id="tones" viewBox="0 0 240 80" role="img" aria-label="From dark to light, how much of the photo there is"><path class="off" /><path class="on" /></svg></div>
-      <div id="faders" style="display: grid; gap: 12px"></div>
-      <button class="hf-button" id="reset">Start over</button>
+    <section class="hf-panel side" aria-label="This pattern">
+      <div class="count"><div class="hf-screen" id="total"></div><p><b>beads</b>28 × 19 cm</p></div>
+      <div class="set"><span>Brush</span>
+        <div class="hf-segments" id="brush" role="radiogroup" aria-label="Brush, in beads">
+          <label><input type="radio" name="brush" value="1" checked /><span>1</span></label>
+          <label><input type="radio" name="brush" value="2" /><span>2</span></label>
+          <label><input type="radio" name="brush" value="3" /><span>3</span></label>
+        </div>
+      </div>
+      <div class="set"><span id="both">On both sides</span><button class="hf-toggle small" id="mirror" role="switch" aria-checked="false" aria-labelledby="both"></button></div>
+      <div class="set"><span id="alone">Only this color</span><button class="hf-toggle small" id="only" role="switch" aria-checked="false" aria-labelledby="alone"></button></div>
+      <button class="hf-notice" id="few" style="justify-self: start; align-self: start"><i class="hf-lamp"></i><span></span></button>
+      <div class="used"><div class="hf-beads" id="chart" role="img" style="--hf-rows: 9; --hf-pitch: 18px; --hf-bead-size: 14px"></div><p>1 bead here is 100 on the board</p></div>
     </section>
 
-    <section class="film" aria-label="Photos"><div class="frames" id="frames"></div></section>
+    <section class="box" id="box" role="radiogroup" aria-label="Color"></section>
 
     <script type="module">
-      import { toast } from '../hifi.js'
+      import { dots, pen, stamp, toast } from '../hifi.js'
 
       const $ = (id) => document.getElementById(id)
+      const [WIDE, HIGH] = [56, 38]
+      const colors = [
+        ['White', '#f4f1ea', 260], ['Cream', '#f7dcae', 520], ['Sun', '#f8cb45', 420], ['Orange', '#f27a2b', 330], ['Red', '#d2352c', 240], ['Pink', '#ef86ae', 190], ['Sky', '#8ccfd0', 960],
+        ['Sea', '#2c8a99', 310], ['Night', '#1d3a63', 240], ['Black', '#29292e', 226], ['Leaf', '#55a34f', 420], ['Moss', '#25693f', 450], ['Bark', '#8a5a3c', 170],
+      ].map(([name, color, have]) => ({ name, color, have }))
+      const C = Object.fromEntries(colors.map(({ name }, i) => [name, i]))
 
-      // Six places, drawn: a sky, a sun, and hills that get darker as they come closer.
-      const scenes = [
-        { name: 'Ridge at dawn', sky: ['#27375e', '#c9758a', '#ffc98f'], sun: [610, 330, 46, '#fff0cf'], hills: ['#b06a80', '#7d4c70', '#4a345c', '#1f1c38'], seed: 1.3 },
-        { name: 'Dry valley', sky: ['#4f9bc4', '#a9d3d8', '#f6e7c4'], sun: [250, 170, 36, '#fffbe6'], hills: ['#d9b48a', '#c68a5c', '#96583c', '#532f29'], seed: 4.1 },
-        { name: 'First snow', sky: ['#8fa6bd', '#c5d2dd', '#eef0f2'], sun: [700, 210, 30, '#ffffff'], hills: ['#c2cfdb', '#9fb1c2', '#6b8197', '#33465a'], seed: 7.7 },
-        { name: 'Moon over pines', sky: ['#070d22', '#15284a', '#35557a'], sun: [640, 150, 34, '#f5efdc'], hills: ['#274767', '#18314c', '#0e2036', '#060f1e'], seed: 2.6 },
-        { name: 'Tea hills', sky: ['#6fb1a4', '#c0dcb6', '#f7f0c6'], sun: [330, 240, 40, '#fffce0'], hills: ['#9cc087', '#6a9f62', '#3b7549', '#1b4434'], seed: 5.4 },
-        { name: 'Last bus home', sky: ['#1d1440', '#7b2f6e', '#f0694f'], sun: [470, 380, 70, '#ffd28a'], hills: ['#8c3563', '#5c2456', '#331843', '#150c28'], seed: 9.2 },
-      ]
-      const draw = ({ sky, sun, hills, seed }) => {
-        const hill = (color, i) => {
-          const at = (x) => 330 + i * 78 + Math.sin(x / (150 - i * 14) + seed * (i + 1)) * (62 - i * 9) + Math.sin(x / 47 + seed * 3 + i) * 13 + Math.sin(x / 17 + i * seed) * 3
-          return `<path fill="${color}" d="M0 600${Array.from({ length: 91 }, (_, n) => `L${n * 10} ${at(n * 10).toFixed(1)}`).join('')}V600z"/>`
-        }
-        return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600"><defs><linearGradient id="s" x2="0" y2="1">${sky.map((c, i) => `<stop offset="${i * 0.36}" stop-color="${c}"/>`).join('')}</linearGradient><radialGradient id="g"><stop stop-color="${sun[3]}" stop-opacity=".6"/><stop offset="1" stop-color="${sun[3]}" stop-opacity="0"/></radialGradient></defs><rect width="900" height="600" fill="url(#s)"/><circle cx="${sun[0]}" cy="${sun[1]}" r="${sun[2] * 5}" fill="url(#g)"/><circle cx="${sun[0]}" cy="${sun[1]}" r="${sun[2]}" fill="${sun[3]}"/>${hills.map(hill).join('')}</svg>`)}`
-      }
+      /* ---------- The pattern: a toucan, made of a few round shapes ---------- */
 
-      const faders = { light: 'Light', contrast: 'Contrast', color: 'Color', warmth: 'Warmth', grain: 'Grain' }
-      const start = { light: 0, contrast: 0, color: 0, warmth: 0, grain: 0 }
-      let photo
-
-      /** What the photo looks like with these values, for the page and for the chart. */
-      const looks = ({ light, contrast, color, warmth, grain }) => ({ light: 1 + light / 90, contrast: 1 + contrast / 90, color: 1 + color / 50, warmth: warmth / 50, grain: grain / 100 })
-      function show(values = photo.set) {
-        const look = looks(values)
-        for (const name of ['light', 'contrast', 'color', 'grain']) $('photo').style.setProperty(`--${name}`, look[name])
-        $('photo').style.setProperty('--warm', look.warmth ? `rgb(${look.warmth > 0 ? '255 140 0' : '0 110 255'} / ${Math.abs(look.warmth) * 0.6})` : 'transparent')
-        // How much there is of each brightness, in dots.
-        const amount = Array(24).fill(0)
-        for (const tone of photo.tones ?? []) amount[Math.min(23, Math.max(0, Math.floor(((tone * look.light - 0.5) * look.contrast + 0.5) * 24)))]++
-        const most = Math.max(1, ...amount)
-        const lines = { on: '', off: '' }
-        amount.forEach((n, x) => {
-          const high = n && Math.max(1, Math.round((n / most) ** 0.6 * 8))
-          for (let y = 0; y < 8; y++) lines[y < high ? 'on' : 'off'] += `M${x * 10 + 5} ${75 - y * 10}h.01`
+      function toucan() {
+        const board = Array(WIDE * HIGH).fill(C.Sky)
+        const each = (paint) => board.forEach((_, i) => { const color = paint(i % WIDE, Math.floor(i / WIDE)); if (color !== undefined) board[i] = color })
+        const oval = (cx, cy, rx, ry, color, lean = 0, only = () => true) =>
+          each((x, y) => {
+            const [a, b] = [(x - cx) * Math.cos(lean) + (y - cy) * Math.sin(lean), (y - cy) * Math.cos(lean) - (x - cx) * Math.sin(lean)]
+            return (a / rx) ** 2 + (b / ry) ** 2 <= 1 && only(x, y) ? color : undefined
+          })
+        /** A pointed leaf from its stem to its tip, with a light rib. */
+        const leaf = (x0, y0, turn, long, wide, color, rib) =>
+          each((x, y) => {
+            const [a, b] = [(x - x0) * Math.cos(turn) + (y - y0) * Math.sin(turn), (y - y0) * Math.cos(turn) - (x - x0) * Math.sin(turn)]
+            const t = a / long
+            if (t < 0 || t > 1 || Math.abs(b) > wide * Math.sin(Math.PI * t ** 0.8)) return
+            return Math.abs(b) < 0.55 && t < 0.86 ? rib : color
+          })
+        oval(21, 17, 17, 17, C.Cream)
+        for (const it of [[-2, 12, -0.35, 15, 3.2, C.Moss, C.Leaf], [-3, 3, 0.5, 17, 3.3, C.Leaf, C.Moss], [4, -4, 1.15, 14, 2.8, C.Moss, C.Leaf], [-2, -2, 0.05, 19, 2.6, C.Moss, C.Leaf]]) leaf(...it)
+        for (const it of [[58, 36, -2.75, 19, 3.4, C.Moss, C.Leaf], [57, 40, -2.1, 19, 3.4, C.Leaf, C.Moss], [59, 40, -1.55, 17, 3, C.Moss, C.Leaf], [50, 41, -2.5, 13, 2.6, C.Moss, C.Leaf]]) leaf(...it)
+        // The branch, then the bird over it.
+        each((x, y) => (Math.abs(y - (33.5 - x * 0.055 + Math.sin(x * 0.5) * 0.4)) < 1.5 && x < 47 ? C.Bark : undefined))
+        leaf(13, 27, 1.95, 15, 3.1, C.Black, C.Night)
+        oval(20.5, 22, 8.8, 12.4, C.Black, 0.32), oval(26, 11.5, 8, 7.8, C.Black)
+        oval(16, 23.5, 4, 9, C.Night, 0.36)
+        const bib = (x, y) => y > 13.5 && (y > 16 || x > 25)
+        oval(26.6, 18.6, 4.9, 6.8, C.Red, 0.3, bib), oval(27, 16.6, 5, 6.2, C.White, 0.3, bib)
+        const [from, to] = [33, 54]
+        each((x, y) => {
+          const t = (x - from) / (to - from)
+          const [top, low] = [5 + t * t * 11.5, 16.2 + t * t * 3]
+          if (t < 0 || t > 1 || y < top || y > low) return
+          const down = (y - top) / (low - top)
+          return x < from + 1 || t > 0.86 ? C.Black : down > 0.62 ? C.Red : down < 0.3 ? C.Sun : C.Orange
         })
-        for (const [name, d] of Object.entries(lines)) $('tones').querySelector(`.${name}`).setAttribute('d', d)
-        $('reset').disabled = Object.values(photo.set).every((value) => !value)
+        oval(28, 9, 3.3, 3.3, C.Sea), oval(28, 9, 1.8, 1.8, C.Black), oval(29, 8, 0.5, 0.5, C.White)
+        for (const [x, y] of [[20, 32], [21, 32], [24, 32], [25, 32], [20, 33], [24, 33]]) board[y * WIDE + x] = C.Sea
+        for (const [cx, cy] of [[43, 31], [9, 9.5]])
+          each((x, y) => {
+            const far = Math.hypot(x - cx, y - cy)
+            const petal = 3.5 + 0.9 * Math.cos(Math.atan2(y - cy, x - cx) * 5 + 1.6)
+            return far < 1.2 ? C.Sun : far < petal * 0.5 ? C.Red : far < petal ? C.Pink : undefined
+          })
+        return board
       }
 
-      const inputs = Object.entries(faders).map(([name, label]) => {
-        const row = document.createElement('label')
-        row.className = 'set'
-        const low = name === 'grain' ? 0 : -50
-        row.innerHTML = `<span>${label}</span><output></output><input type="range" class="hf-fader" min="${low}" max="50" />`
-        const [, number, input] = row.children
-        const tell = () => {
-          const [value, middle] = [+input.value, low ? 50 : 0]
-          const at = ((value - low) / (50 - low)) * 100
-          input.style.setProperty('--hf-from', `${Math.min(at, middle)}%`)
-          input.style.setProperty('--hf-at', `${Math.max(at, middle)}%`)
-          number.textContent = low && value > 0 ? `+${value}` : String(value).replace('-', '−')
+      let board = toucan()
+      let chosen = C.Orange
+      const past = []
+      const next = []
+
+      /* ---------- Beads ---------- */
+
+      const molds = new Map()
+      /** A bead from above: a short tube with a hole. Ironed, it is wide and flat, and the hole is nearly closed. */
+      function bead(color, ironed) {
+        const key = `${color} ${ironed}`
+        if (molds.has(key)) return molds.get(key)
+        const canvas = Object.assign(document.createElement('canvas'), { width: 64, height: 64 })
+        const ink = canvas.getContext('2d')
+        const shape = (fill, inset, round) => {
+          ink.fillStyle = fill
+          ink.beginPath()
+          ink.roundRect(inset, inset, 64 - inset * 2, 64 - inset * 2, round)
+          ink.fill()
         }
-        input.oninput = () => ((photo.set[name] = +input.value), tell(), show())
-        $('faders').append(row)
-        return () => ((input.value = photo.set[name]), tell())
+        const light = (from, to) => { const it = ink.createLinearGradient(0, 0, 0, 64); it.addColorStop(0, from); it.addColorStop(1, to); return it }
+        const [inset, round, hole] = ironed ? [0.5, 17, 26] : [2.5, 29.5, 22]
+        shape(color, inset, round)
+        shape(light('rgb(255 255 255 / 0.42)', 'rgb(0 0 0 / 0.34)'), inset, round)
+        shape(color, inset + 4, round - 4)
+        shape(light('rgb(255 255 255 / 0.16)', 'rgb(0 0 0 / 0.08)'), inset + 4, round - 4)
+        if (!ironed) shape(light('rgb(0 0 0 / 0.26)', 'rgb(255 255 255 / 0.3)'), hole - 2.5, 32)
+        shape(`color-mix(in oklab, ${color} ${ironed ? 78 : 56}%, #000)`, hole, 32)
+        molds.set(key, canvas)
+        return canvas
+      }
+
+      let ink
+      let heat = 0 // how far the iron has come, 0 to 1
+      let cursor
+      const dark = matchMedia('(prefers-color-scheme: dark)')
+      function draw() {
+        if (!ink) return
+        const size = ink.canvas.clientWidth / WIDE
+        ink.clearRect(0, 0, ink.canvas.clientWidth, ink.canvas.clientHeight)
+        board.forEach((color, i) => {
+          const [x, y] = [(i % WIDE) * size, Math.floor(i / WIDE) * size]
+          if (color < 0) {
+            ink.drawImage(stamp(dark.matches ? '#4b4b53' : '#dcdce3'), x + size * 0.32, y + size * 0.32, size * 0.36, size * 0.36)
+            return
+          }
+          // For laying one color after the other.
+          ink.globalAlpha = $('only').ariaChecked === 'true' && color !== chosen ? 0.16 : 1
+          ink.drawImage(bead(colors[color].color, x / size / WIDE < heat), x, y, size, size)
+          ink.globalAlpha = 1
+        })
+        if (cursor && document.activeElement === ink.canvas) {
+          ink.strokeStyle = getComputedStyle(ink.canvas).outlineColor
+          ink.lineWidth = 2.5
+          ink.strokeRect(cursor[0] * size - 1, cursor[1] * size - 1, size + 2, size + 2)
+        }
+      }
+      new ResizeObserver(() => ((ink = pen($('board'))), draw())).observe($('board'))
+      dark.onchange = () => (draw(), cups.forEach((cup) => cup.pour()))
+
+      /** What is on the board, in the box and in the chart. */
+      function tell() {
+        const used = colors.map((_, i) => board.filter((color) => color === i).length)
+        const all = used.reduce((a, b) => a + b, 0)
+        $('total').replaceChildren(dots(String(all).padStart(4, '0'), { size: 26, unlit: true, label: String(all) }))
+        $('board').ariaLabel = `Toucan, ${WIDE} by ${HIGH} pegs. Arrow keys move, Space lays a bead.`
+        cups.forEach((cup, i) => cup.show(colors[i].have - used[i]))
+        const few = cups.filter(({ left }) => left < 25).sort((a, b) => a.left - b.left)[0]
+        $('few').hidden = !few
+        if (few) $('few').lastChild.textContent = few.left < 0 ? `${few.name}: ${-few.left} too few` : `${few.name}: only ${few.left} left`
+        $('few').onclick = () => few && (few.input.checked || few.input.click(), few.input.focus())
+        $('chart').ariaLabel = colors.map(({ name }, i) => `${name}: ${used[i]}`).join(', ')
+        $('chart').replaceChildren(...colors.map(({ name, color }, i) => {
+          const column = document.createElement('div')
+          column.title = `${name}: ${used[i]}`
+          column.style.setProperty('--hf-color', color)
+          column.innerHTML = '<i></i>'.repeat(Math.min(9, Math.ceil(used[i] / 100)))
+          return column
+        }))
+        $('empty').disabled = !all
+        $('undo').disabled = !past.length
+        $('redo').disabled = !next.length
+      }
+
+      /* ---------- The box ---------- */
+
+      const cups = colors.map(({ name, color, have }, i) => {
+        const cup = document.createElement('label')
+        cup.className = 'cup'
+        cup.title = name
+        cup.innerHTML = `<canvas></canvas><input type="radio" name="color" /><span></span>`
+        const [canvas, input, label] = cup.children
+        input.checked = i === chosen
+        input.onchange = () => ((chosen = i), document.querySelector('[value=take]').checked && document.querySelector('[value=lay]').click(), draw())
+        $('box').append(cup)
+        const it = { name, input, left: have }
+        // They lie as they fell: the same pile every time, and lower with fewer of them.
+        it.pour = () => {
+          const pot = pen(canvas)
+          const [w, h] = [canvas.clientWidth, canvas.clientHeight]
+          if (!w) return
+          const many = Math.max(0, Math.min(1, it.left / 420))
+          let seed = i * 97 + 13
+          const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+          for (let layer = 0; layer < 3; layer++)
+            for (let y = h + 4; y > h * (0.86 - many * 0.86) + layer * 3 - 6; y -= 8.500)
+              for (let x = -4; x < w + 8; x += 10.500) {
+                const [a, b, turn, size] = [x + chance() * 9 - 4, y + chance() * 8 - 4, chance() * 6.3, 12.500]
+                if (it.left <= 0 || (chance() > 0.4 + many && layer)) continue
+                pot.save()
+                pot.translate(a, b)
+                pot.rotate(turn)
+                pot.fillStyle = 'rgb(0 0 0 / 0.24)'
+                pot.beginPath()
+                pot.arc(0, 0, size / 2 + 0.8, 0, 7)
+                pot.fill()
+                if (chance() > 0.42) (pot.scale(1, 0.72 + chance() * 0.28), pot.rotate(-turn), pot.drawImage(bead(color), -size / 2, -size / 2, size, size))
+                else {
+                  // On its side, a tube.
+                  const round = pot.createLinearGradient(0, -size / 2, 0, size / 2)
+                  for (const [at, paint] of [[0, `color-mix(in oklab, ${color} 78%, #fff)`], [0.3, `color-mix(in oklab, ${color} 62%, #fff)`], [0.55, color], [1, `color-mix(in oklab, ${color} 62%, #000)`]]) round.addColorStop(at, paint)
+                  pot.fillStyle = round
+                  pot.beginPath()
+                  pot.roundRect(-size * 0.46, -size * 0.46, size * 0.92, size * 0.92, 2.500)
+                  pot.fill()
+                }
+                pot.restore()
+              }
+        }
+        it.show = (left) => {
+          const again = Math.round(left / 20) !== Math.round(it.left / 20) || !label.textContent
+          it.left = left
+          label.textContent = String(left).replace('-', '−')
+          input.ariaLabel = `${name}, ${left} left`
+          cup.classList.toggle('few', left < 25)
+          if (again) it.pour()
+        }
+        new ResizeObserver(it.pour).observe(canvas)
+        return it
       })
 
-      const photos = scenes.map((scene, i) => {
-        const it = { ...scene, src: draw(scene), set: { ...start } }
-        const frame = document.createElement('button')
-        frame.ariaLabel = scene.name
-        frame.innerHTML = `<img alt="" src="${it.src}" />`
-        frame.onclick = () => choose(it)
-        $('frames').append(frame)
-        // How bright each part of it is, read once.
-        const small = frame.firstChild
-        small.decode().then(() => {
-          const sheet = Object.assign(document.createElement('canvas'), { width: 72, height: 48 }).getContext('2d')
-          sheet.drawImage(small, 0, 0, 72, 48)
-          const { data } = sheet.getImageData(0, 0, 72, 48)
-          it.tones = Array.from({ length: 72 * 48 }, (_, n) => (data[n * 4] * 0.3 + data[n * 4 + 1] * 0.59 + data[n * 4 + 2] * 0.11) / 255)
-          if (photo === it) show()
-        })
-        return Object.assign(it, { frame, number: i + 1 })
-      })
-      function choose(next) {
-        photo = next
-        for (const it of photos) it.frame.ariaPressed = String(it === next)
-        $('photo').querySelector('img').src = next.src
-        $('photo').querySelector('img').alt = next.name
-        $('name').textContent = next.name
-        $('which').textContent = `${next.number} of ${photos.length}`
-        inputs.forEach((tell) => tell())
-        show()
-      }
+      /* ---------- Laying ---------- */
 
-      for (const key of document.querySelectorAll('[data-look]'))
-        key.onclick = () => {
-          const on = key.ariaPressed !== 'true'
-          key.ariaPressed = String(on)
-          for (const it of [$('photo'), $('print')]) it.classList.toggle(key.dataset.look, on)
+      const tool = () => document.querySelector('[name=tool]:checked').value
+      const change = (run) => {
+        const was = [...board]
+        run()
+        if (was.some((color, i) => color !== board[i])) past.push(was), (next.length = 0)
+        tell()
+      }
+      /** One press of the brush, on both sides when it is mirrored. */
+      function lay(x, y) {
+        const color = tool() === 'take' ? -1 : chosen
+        const wide = +document.querySelector('[name=brush]:checked').value
+        for (let i = 0; i < wide * wide; i++) {
+          const [a, b] = [x + (i % wide) - (wide >> 1), y + Math.floor(i / wide) - (wide >> 1)]
+          for (const c of $('mirror').ariaChecked === 'true' ? [a, WIDE - 1 - a] : [a]) if (c >= 0 && c < WIDE && b >= 0 && b < HIGH) board[b * WIDE + c] = color
         }
-
-      // As it was, for as long as you hold it.
-      const before = $('before')
-      before.onpointerdown = () => show(start)
-      before.onpointerup = before.onpointerleave = before.onkeyup = before.onblur = () => show()
-      before.onkeydown = (e) => (e.key === ' ' || e.key === 'Enter') && show(start)
-      $('reset').onclick = () => {
-        const [it, was] = [photo, photo.set]
-        photo.set = { ...start }
-        choose(photo)
-        toast(`${it.name} is as it was`, { act: { label: 'Undo', run: () => ((it.set = was), choose(it)) } })
       }
-      $('save').onclick = () => toast(`Saved a copy of ${photo.name}`)
+      function fill(x, y) {
+        const from = board[y * WIDE + x]
+        if (from === chosen) return
+        const open = [[x, y]]
+        while (open.length) {
+          const [a, b] = open.pop()
+          if (a < 0 || a >= WIDE || b < 0 || b >= HIGH || board[b * WIDE + a] !== from) continue
+          board[b * WIDE + a] = chosen
+          open.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1])
+        }
+      }
+      const use = (x, y) => (tool() === 'fill' ? fill(x, y) : lay(x, y))
 
-      Object.assign(photos[0].set, { light: 8, contrast: 14, color: -6, warmth: 18, grain: 12 })
-      choose(photos[0])
+      const place = (e) => {
+        const box = $('board').getBoundingClientRect()
+        return [e.clientX - box.left, e.clientY - box.top].map((at) => Math.floor((at / box.width) * WIDE))
+      }
+      let last
+      let was
+      $('board').onpointerdown = (e) => {
+        if (e.button) return
+        $('board').setPointerCapture(e.pointerId)
+        was = [...board]
+        cursor = undefined
+        last = place(e)
+        if (last[1] < HIGH) use(...last)
+        draw()
+      }
+      $('board').onpointermove = (e) => {
+        if (!last || tool() === 'fill') return
+        const to = place(e)
+        // A quick hand leaves no gaps.
+        const steps = Math.max(Math.abs(to[0] - last[0]), Math.abs(to[1] - last[1]))
+        for (let i = 1; i <= steps; i++) lay(Math.round(last[0] + ((to[0] - last[0]) * i) / steps), Math.round(last[1] + ((to[1] - last[1]) * i) / steps))
+        last = to
+        if (steps) draw()
+      }
+      $('board').onpointerup = $('board').onpointercancel = () => {
+        if (!last) return
+        last = undefined
+        const now = board
+        board = was
+        change(() => (board = now))
+      }
+      $('board').onkeydown = (e) => {
+        const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]
+        cursor ??= [28, 19]
+        if (step) cursor = [Math.min(WIDE - 1, Math.max(0, cursor[0] + step[0])), Math.min(HIGH - 1, Math.max(0, cursor[1] + step[1]))]
+        else if (e.key === ' ' || e.key === 'Enter') change(() => use(...cursor))
+        else return
+        e.preventDefault()
+        draw()
+      }
+      $('board').onblur = draw
+
+      const back = (from, to) => from.length && (to.push(board), (board = from.pop()), tell(), draw())
+      $('undo').onclick = () => back(past, next)
+      $('redo').onclick = () => back(next, past)
+      onkeydown = (e) => {
+        if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return
+        e.preventDefault()
+        e.shiftKey ? back(next, past) : back(past, next)
+      }
+      for (const it of [$('mirror'), $('only')]) it.onclick = () => ((it.ariaChecked = String(it.ariaChecked !== 'true')), draw())
+      $('empty').onclick = () => {
+        change(() => board.fill(-1))
+        draw()
+        toast('The board is empty', { act: { label: 'Undo', run: () => $('undo').click() } })
+      }
+
+      // The iron goes over it from the left, and the beads melt together behind it.
+      let run
+      $('how').onchange = (e) => {
+        cancelAnimationFrame(run)
+        const [from, to, began] = [heat, e.target.value === 'ironed' ? 1.01 : 0, performance.now()]
+        const lasts = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 650
+        const step = (now) => {
+          const done = Math.min(1, Math.max(0, now - began) / lasts)
+          heat = from + (to - from) * (done < 0.5 ? 2 * done * done : 1 - (2 - 2 * done) ** 2 / 2)
+          draw()
+          if (done < 1) run = requestAnimationFrame(step)
+        }
+        run = requestAnimationFrame(step)
+      }
+      $('print').onclick = () => toast('Sent to the printer, on 1 page')
+
+      tell()
     </script>
   </body>
 </html>

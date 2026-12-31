@@ -13,7 +13,7 @@ Motion here says what a thing weighs and where it went. Smoothness counts as muc
 | The hand of a knob | 110ms a step | the same | `--hf-ease` |
 | Make room, or give it back | 220ms | the same | ease-in-out |
 | Rows to a new place | 300ms | | `--hf-glide` |
-| A new row | 260ms, 90ms later, rises 12px | 130ms, fades where it was | `--hf-ease` |
+| A new row | 260ms, 90ms later, rises 12px | at once, and the others close the gap | `--hf-ease` |
 | A window | 220ms, from 0.96 | 200ms | `--hf-ease` |
 | A message | 340ms, from the edge | 200ms | `--hf-ease` |
 
